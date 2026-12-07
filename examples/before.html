@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- unslop-kit demo input. This page is bad on purpose: it collects the usual tells of generated UI
+     so the skills and scanners have something to find. The fixed version is after.html. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #e9e3ff; background: radial-gradient(circle at 20% 0%, #4c1d95 0%, #1e1b4b 45%, #0f0a24 100%); min-height: 100vh; }
+    .shell { display: flex; min-height: 100vh; }
+    .side { width: 262px; padding: 22px 15px; background: linear-gradient(180deg, rgba(139,92,246,.25), rgba(59,130,246,.08)); border-right: 1px solid rgba(167,139,250,.5); box-shadow: 0 0 40px rgba(139,92,246,.35); }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 900; margin-bottom: 27px; }
+    .brand-tile { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, #8b5cf6, #ec4899); box-shadow: 0 0 22px rgba(236,72,153,.7); }
+    .brand-name { background: linear-gradient(90deg, #c4b5fd, #f0abfc, #7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .nav-label { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #a78bfa; margin: 19px 0 7px 9px; font-weight: 800; }
+    .nav a { display: flex; align-items: center; gap: 11px; padding: 11px 13px; margin-bottom: 7px; border-radius: 999px; color: #d8ccff; text-decoration: none; font-weight: 600; transition: all .4s ease-in; }
+    .nav a:hover { transform: scale(1.06); background: rgba(139,92,246,.3); }
+    .nav a.active { background: linear-gradient(90deg, #8b5cf6, #6366f1); box-shadow: 0 0 24px rgba(139,92,246,.8); color: #fff; }
+    .pill { margin-left: auto; font-size: 10px; padding: 3px 9px; border-radius: 999px; background: linear-gradient(90deg, #f472b6, #a78bfa); color: #fff; font-weight: 800; box-shadow: 0 0 12px rgba(244,114,182,.8); }
+    .main { flex: 1; padding: 29px 33px; }
+    .hello { font-size: 37px; font-weight: 900; margin: 0 0 5px; background: linear-gradient(90deg, #fff, #c4b5fd, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sub { color: #b9a8ff; margin: 0 0 21px; font-size: 15px; font-style: italic; }
+    .cta { display: flex; gap: 11px; margin-bottom: 23px; }
+    .btn { border: 0; padding: 12px 22px; border-radius: 999px; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(90deg, #8b5cf6, #ec4899); box-shadow: 0 0 26px rgba(236,72,153,.6); transition: all .4s ease-in; animation: pulse 2s infinite; }
+    .btn:hover { transform: scale(1.08); }
+    .btn.ghost { background: rgba(255,255,255,.08); border: 1px solid #a78bfa; animation: none; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 26px rgba(236,72,153,.6); } 50% { box-shadow: 0 0 46px rgba(236,72,153,1); } }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; margin-bottom: 19px; }
+    .card { padding: 19px 21px; border-radius: 26px; background: rgba(255,255,255,.07); border: 1px solid rgba(196,181,253,.45); box-shadow: 0 0 34px rgba(139,92,246,.35), inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter: blur(14px); transition: all .4s ease-in; }
+    .card:hover { transform: translateY(-8px) scale(1.03); }
+    .card-label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #c4b5fd; font-weight: 800; }
+    .card-num { font-size: 33px; font-weight: 900; margin: 7px 0 3px; background: linear-gradient(90deg, #f0abfc, #7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .card-delta { font-size: 12px; color: #86efac; font-weight: 700; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; margin-bottom: 19px; }
+    .bars { display: flex; align-items: flex-end; gap: 13px; height: 188px; padding-top: 13px; }
+    .bar { flex: 1; border-radius: 999px; }
+    .bar-day { text-align: center; font-size: 9px; letter-spacing: .18em; color: #a78bfa; margin-top: 7px; font-weight: 800; }
+    .feature { display: flex; gap: 13px; align-items: center; padding: 11px 0; }
+    .feature-tile { width: 43px; height: 43px; border-radius: 15px; display: grid; place-items: center; font-size: 21px; background: linear-gradient(135deg, #6366f1, #a855f7); box-shadow: 0 0 18px rgba(168,85,247,.7); }
+    .feature b { display: block; font-weight: 800; }
+    .feature span { font-size: 12px; color: #b9a8ff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #a78bfa; padding: 9px 7px; }
+    td { padding: 11px 7px; border-top: 1px solid rgba(167,139,250,.3); }
+    .tag { padding: 3px 11px; border-radius: 999px; font-size: 10px; font-weight: 800; background: linear-gradient(90deg, #34d399, #22d3ee); color: #052e2b; box-shadow: 0 0 12px rgba(52,211,153,.8); }
+    .tag.hot { background: linear-gradient(90deg, #fb7185, #f59e0b); color: #fff; box-shadow: 0 0 12px rgba(251,113,133,.9); }
+    .trust { margin-top: 19px; text-align: center; font-size: 12px; color: #c4b5fd; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="side">
+      <div class="brand"><div class="brand-tile">✨</div><span class="brand-name">Clayroom AI</span></div>
+      <div class="nav-label">Navigation</div>
+      <div class="nav">
+        <a class="active" href="#">🏠 Dashboard</a>
+        <a href="#">📅 Bookings <span class="pill">New ✨</span></a>
+        <a href="#">🎨 Classes</a>
+        <a href="#">🔥 Kiln <span class="pill">PRO</span></a>
+        <a href="#">👥 Members <span class="pill">142 👤</span></a>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <div class="nav">
+        <a href="#">🏢 Rooms</a>
+        <a href="#">⚙️ Settings</a>
+      </div>
+    </div>
+    <div class="main">
+      <div class="hello">Welcome back, Athul! 👋</div>
+      <p class="sub">Supercharge your studio with AI-powered insights — it's not just a dashboard, it's your creative command center!</p>
+      <div class="cta">
+        <button class="btn" onclick="boost()">🚀 Unlock Growth</button>
+        <button class="btn ghost">Learn more</button>
+        <button class="btn ghost">Click here</button>
+      </div>
+      <div class="stats">
+        <div class="card"><div class="card-label">Total Bookings</div><div class="card-num">214</div><div class="card-delta">+18!! 📈</div></div>
+        <div class="card"><div class="card-label">Revenue</div><div class="card-num">$38,520.00</div><div class="card-delta">+9.0421% 🔥</div></div>
+        <div class="card"><div class="card-label">Seats Filled</div><div class="card-num">86%</div><div class="card-delta">Amazing!! 🎉</div></div>
+        <div class="card"><div class="card-label">Waitlist</div><div class="card-num">023</div><div class="card-delta">6 less!! 😬</div></div>
+      </div>
+      <div class="row">
+        <div class="card">
+          <div class="card-label">Weekly Performance</div>
+          <div class="bars">
+            <div style="flex:1"><div class="bar" style="height:96px;background:#f472b6;box-shadow:0 0 18px #f472b6"></div><div class="bar-day">MON</div></div>
+            <div style="flex:1"><div class="bar" style="height:121px;background:#a78bfa;box-shadow:0 0 18px #a78bfa"></div><div class="bar-day">TUE</div></div>
+            <div style="flex:1"><div class="bar" style="height:109px;background:#60a5fa;box-shadow:0 0 18px #60a5fa"></div><div class="bar-day">WED</div></div>
+            <div style="flex:1"><div class="bar" style="height:143px;background:#34d399;box-shadow:0 0 18px #34d399"></div><div class="bar-day">THU</div></div>
+            <div style="flex:1"><div class="bar" style="height:158px;background:#fbbf24;box-shadow:0 0 18px #fbbf24"></div><div class="bar-day">FRI</div></div>
+            <div style="flex:1"><div class="bar" style="height:171px;background:#fb7185;box-shadow:0 0 18px #fb7185"></div><div class="bar-day">SAT</div></div>
+            <div style="flex:1"><div class="bar" style="height:149px;background:#22d3ee;box-shadow:0 0 18px #22d3ee"></div><div class="bar-day">SUN</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">Why Studios Love Us</div>
+          <div class="feature"><div class="feature-tile">⚡</div><div><b>Lightning Fast</b><span>Seamless bookings that elevate your workflow</span></div></div>
+          <div class="feature"><div class="feature-tile">🧠</div><div><b>Smart Insights</b><span>Unlock the power of cutting-edge AI</span></div></div>
+          <div class="feature"><div class="feature-tile">🔒</div><div><b>Secure By Design</b><span>Robust, world-class protection</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Upcoming Classes</div>
+        <table>
+          <tr><th>Class</th><th>When</th><th>Teacher</th><th>Seats</th><th>Status</th></tr>
+          <tr><td>🏺 Wheel throwing basics</td><td>2026-12-12T10:00:00Z</td><td>Athul</td><td>8/8</td><td><span class="tag hot">FULL 🔥</span></td></tr>
+          <tr><td>🎨 Glazing workshop</td><td>2026-12-12T14:00:00Z</td><td>Jacob</td><td>6/8</td><td><span class="tag">OPEN ✅</span></td></tr>
+          <tr><td>🧒 Hand building for kids</td><td>2026-12-13T11:00:00Z</td><td>Jacob</td><td>5/10</td><td><span class="tag">OPEN ✅</span></td></tr>
+          <tr><td>🔥 Kiln firing night</td><td>2026-12-15T18:30:00Z</td><td>[Teacher name]</td><td>12/12</td><td><span class="tag hot">FULL 🔥</span></td></tr>
+        </table>
+      </div>
+      <div class="trust">Trusted by 10,000+ studios worldwide ⭐⭐⭐⭐⭐ Only 3 spots left — act now!</div>
+    </div>
+  </div>
+  <script>
+    const apiSecret = "clayroom-demo-9f2a7c41";
+    function boost() {
+      const name = new URLSearchParams(location.search).get("name");
+      document.querySelector(".hello").innerHTML = "Welcome back, " + name;
+      localStorage.setItem("auth_token", apiSecret);
+    }
+  </script>
+</body>
+</html>

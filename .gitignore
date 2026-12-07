@@ -1,0 +1,17 @@
+node_modules/
+dist/
+work/
+eyes/
+eyes-*/
+shots/
+diff.png
+unslop-plan.md
+*.bak
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+*.log

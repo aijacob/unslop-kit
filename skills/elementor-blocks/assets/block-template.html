@@ -1,0 +1,93 @@
+<!-- Elementor HTML block template. unslop-kit by Athul Iyju Jacob (https://github.com/aijacob). MIT.
+     Replace "athul" with the site prefix and "feature" with the section name everywhere. -->
+<section class="athul-feature" id="features" data-athul-feature>
+  <div class="athul-feature-inner">
+    <header class="athul-feature-head">
+      <h2 class="athul-feature-title">Three short courses, one weekend each</h2>
+      <p class="athul-feature-lead">Small groups of eight, all equipment included, taught at our Mirdif lab.</p>
+    </header>
+
+    <ul class="athul-feature-list" role="list">
+      <li class="athul-feature-item">
+        <svg class="athul-feature-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+        <h3 class="athul-feature-item-title">Robotics basics</h3>
+        <p class="athul-feature-item-text">Build and code a line-following robot. Ages 8 to 12.</p>
+      </li>
+      <li class="athul-feature-item">
+        <svg class="athul-feature-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+        <h3 class="athul-feature-item-title">Game design</h3>
+        <p class="athul-feature-item-text">Make a playable level and share it with the group. Ages 10 to 16.</p>
+      </li>
+      <li class="athul-feature-item">
+        <svg class="athul-feature-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        <h3 class="athul-feature-item-title">AI for teens</h3>
+        <p class="athul-feature-item-text">Train an image classifier and learn where it fails. Ages 13 to 17.</p>
+      </li>
+    </ul>
+
+    <div class="athul-feature-actions">
+      <a class="athul-feature-cta" href="/book/">Book a free trial class</a>
+      <button class="athul-feature-more" type="button" aria-expanded="false" aria-controls="athul-feature-extra">See weekend dates</button>
+    </div>
+    <p class="athul-feature-extra" id="athul-feature-extra" hidden>Next weekends: 13 to 14 December, 10 to 11 January, 7 to 8 February.</p>
+  </div>
+
+  <style>
+    /* palette
+       bg #ffffff | surface #f6f6f7 | border rgba(17,17,19,.08)
+       text #111113 | text-2 #4a4a50 | muted #6b6b72
+       accent #d72638 | accent-text #ffffff
+       type: Inter 14 / 16 / 18 / 24 / 32 / 48, weights 400 500 600
+       space: 4 8 12 16 24 32 48 64 96 | radius 8 / 14 | ease cubic-bezier(.22,1,.36,1) 160ms */
+    .athul-feature { background: #ffffff; color: #111113; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; padding: 64px 16px; }
+    .athul-feature *, .athul-feature *::before, .athul-feature *::after { box-sizing: border-box; }
+    .athul-feature-inner { max-width: 1200px; margin: 0 auto; }
+    .athul-feature-head { max-width: 640px; margin-bottom: 32px; }
+    .athul-feature-title { margin: 0 0 12px; font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: 0; text-wrap: balance; }
+    .athul-feature-lead { margin: 0; font-size: 18px; line-height: 1.55; color: #4a4a50; }
+    .athul-feature-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: 1fr; }
+    .athul-feature-item { background: #f6f6f7; border-radius: 14px; padding: 24px; }
+    .athul-feature-icon { display: block; color: #6b6b72; margin-bottom: 16px; }
+    .athul-feature-item-title { margin: 0 0 8px; font-size: 18px; line-height: 1.3; font-weight: 500; }
+    .athul-feature-item-text { margin: 0; font-size: 16px; line-height: 1.55; color: #4a4a50; }
+    .athul-feature-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .athul-feature-cta, .athul-feature-more { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 8px; font: 500 16px/1 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: background-color 160ms cubic-bezier(.22,1,.36,1), transform 100ms cubic-bezier(.22,1,.36,1); }
+    .athul-feature-cta { background: #d72638; color: #ffffff; border: 0; }
+    .athul-feature-cta:hover { background: #bf1f30; }
+    .athul-feature-more { background: #ffffff; color: #111113; border: 1px solid rgba(17,17,19,.12); }
+    .athul-feature-more:hover { background: #f6f6f7; }
+    .athul-feature-cta:active, .athul-feature-more:active { transform: scale(0.96); }
+    .athul-feature-cta:focus-visible, .athul-feature-more:focus-visible { outline: 2px solid #d72638; outline-offset: 2px; }
+    .athul-feature-extra { margin: 16px 0 0; font-size: 16px; line-height: 1.55; color: #4a4a50; }
+    @media (min-width: 768px) {
+      .athul-feature { padding: 96px 24px; }
+      .athul-feature-title { font-size: 40px; }
+      .athul-feature-list { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    }
+    @media (min-width: 1025px) {
+      .athul-feature { padding: 128px 32px; }
+      .athul-feature-title { font-size: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .athul-feature * { transition: none !important; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      document.querySelectorAll("[data-athul-feature]").forEach(function (root) {
+        if (root.dataset.athulReady) return; // Elementor's editor can run this more than once
+        root.dataset.athulReady = "1";
+        var button = root.querySelector(".athul-feature-more");
+        var extra = root.querySelector(".athul-feature-extra");
+        if (!button || !extra) return;
+        button.addEventListener("click", function () {
+          var open = button.getAttribute("aria-expanded") === "true";
+          button.setAttribute("aria-expanded", String(!open));
+          extra.hidden = open;
+          button.textContent = open ? "See weekend dates" : "Hide dates";
+        });
+      });
+    })();
+  </script>
+</section>

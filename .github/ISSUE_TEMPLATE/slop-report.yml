@@ -1,0 +1,24 @@
+name: Slop the kit missed
+description: A tell of generated UI or copy that the skills or scanners did not catch
+labels: [rule]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What gives it away
+      description: A screenshot or a short snippet, and one sentence on why it reads as generated.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What a designer would do instead
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Design, Copy, Accessibility, Motion, Responsive, Security, SEO, Performance, Other]
+    validations:
+      required: true
