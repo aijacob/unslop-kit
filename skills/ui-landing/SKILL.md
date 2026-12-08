@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # UI Landing
@@ -97,7 +97,7 @@ Your own output is held to the same rules as the work you reviewed. Check the co
 - [ ] Headings and buttons alone tell the story
 - [ ] Every number, date, price and claim came from the owner
 - [ ] Proof and urgency are real or absent
-- [ ] Sections vary in rhythm, no row of identical icon cards
+- [ ] Sections vary in rhythm, with different gaps between them, and no row of identical icon cards
 - [ ] Phone order designed first, action on the first screen
 - [ ] Existing forms and tracking intact, conversion event fires once
 - [ ] Looked at rendered on a phone and a desktop, gate run

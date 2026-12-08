@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Unslop Pro
@@ -103,7 +103,7 @@ Finish each layer across the whole screen before the next, because each one chan
 
 **2. Space.** Put every distance on one scale.
 - A 4px base. Replace one-off values with steps from the scale.
-- Less space inside a group than between groups, and more again between sections.
+- Less space inside a group than between groups, and more again between sections. Vary the gaps between sections by meaning: more before a new topic, less between related ones. With `unslop-eyes` installed, `flat-rhythm` and `group-spacing` flag the clear failures.
 - The same kind of thing gets the same size and padding everywhere.
 - Edges line up or sit clearly apart. A two pixel miss reads as a mistake.
 

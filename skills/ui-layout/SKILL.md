@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # UI Layout
@@ -64,6 +64,7 @@ Weight comes from five things, in roughly this order of strength: size, position
 - Inside a control: 4 to 12. Between related items: 8 to 16. Between groups: 24 to 32. Between sections: 64 to 128 on desktop, 48 to 64 on phones.
 - The same relationship always gets the same space. Same component, same padding.
 - Space between sections is larger than any space inside one, so sections read as sections without dividers.
+- The gaps between sections are not all the same. Give more space before a change of topic and less between sections that continue one idea. Identical gaps everywhere make every section equally important, which means none is.
 - Neighboring edges either align exactly or sit clearly apart. A 2px offset looks like an error.
 
 ## Alignment

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { hexToOklch, oklchToHex, palette, contrast, toCss, toTable } from "../skills/ui-color/scripts/palette.mjs";
 import { scale, clamp, lineHeight, toCss as scaleCss } from "../skills/ui-typography/scripts/type-scale.mjs";
 import { fixText, FIXES } from "../skills/unslop-fix/scripts/autofix.mjs";
-import { summarize, toMarkdown, HINTS } from "../skills/unslop-eyes/scripts/eyes.mjs";
+import { summarize, toMarkdown, HINTS, rhythm, visibleGaps, RHYTHM } from "../skills/unslop-eyes/scripts/eyes.mjs";
 import { describe } from "../skills/unslop-eyes/scripts/compare.mjs";
 import { HEIGHTS, parseHex, isDark, shadowColor, layers, shadow, edges, tokens, toCss as shadowCss } from "../skills/ui-depth/scripts/shadow.mjs";
 import { scanText as slopScan } from "../skills/unslop-pro/scripts/slop-scan.mjs";
@@ -203,4 +203,47 @@ test("shadow: the demo page uses the generated values", () => {
   const demo = fs.readFileSync(path.join(root, "examples/after.html"), "utf8");
   for (const [background, level] of [["#eef1ee", 3], ["#121614", 3], ["#eef1ee", 1], ["#121614", 1]]) assert.ok(demo.includes(shadow(level, background)), `after.html is missing shadow ${level} for ${background}`);
   for (const background of ["#eef1ee", "#121614"]) for (const value of Object.values(edges(background))) assert.ok(demo.includes(value), `after.html is missing ${value}`);
+});
+
+// Builds stacked blocks: each gap is the margin between blocks, padding sits inside each block.
+const stackOf = (gaps, { pad = 0, h = 300, w = 1440, inner = null } = {}) => {
+  const children = [];
+  let y = 0;
+  for (let i = 0; i <= gaps.length; i++) {
+    children.push({ top: y, bottom: y + h, h, w, pt: pad, pb: pad, ...(inner ? { inner } : {}) });
+    y += h + (gaps[i] || 0);
+  }
+  return { where: "main", rect: { x: 0, y: 0, w, h: y }, children };
+};
+
+test("eyes rhythm: visible gaps count the padding on both sides", () => {
+  assert.deepEqual(visibleGaps(stackOf([0, 0], { pad: 80 }).children), [160, 160]);
+  assert.deepEqual(visibleGaps(stackOf([24, 40]).children), [24, 40]);
+});
+
+test("eyes rhythm: identical gaps between sections are flagged", () => {
+  const flat = rhythm([stackOf([0, 0, 0, 0], { pad: 80 })]);
+  assert.deepEqual(flat.map((f) => f.id), ["flat-rhythm"]);
+  assert.match(flat[0].message, /5 sections, all 160px apart/);
+  assert.equal(flat[0].level, "slop");
+  assert.ok(flat[0].rect.h > 0 && flat[0].rect.w === 1440);
+  assert.equal(rhythm([stackOf([96, 98, 95, 97])])[0].id, "flat-rhythm", "within 4px still counts as the same");
+});
+
+test("eyes rhythm: varied gaps, small stacks, cards and few sections are left alone", () => {
+  assert.deepEqual(rhythm([stackOf([96, 64, 128, 80])]), [], "varied rhythm passes");
+  assert.deepEqual(rhythm([stackOf([80, 80])]), [], "three sections are too few to judge");
+  assert.deepEqual(rhythm([stackOf([16, 16, 16, 16])]), [], "16px gaps are card spacing, not sections");
+  assert.deepEqual(rhythm([stackOf([80, 80, 80, 80], { h: 60 })]), [], "short blocks are not sections");
+  assert.deepEqual(rhythm([stackOf([80, 80, 80, 80], { w: 400 })].map((s) => ({ ...s, rect: { ...s.rect, w: 1440 } }))), [], "narrow blocks are not sections");
+});
+
+test("eyes rhythm: a section spaced like the page loses its grouping", () => {
+  const inner = { where: "section > div.stack", rect: { x: 24, y: 32, w: 1392, h: 330 }, children: stackOf([64, 64, 64]).children };
+  const found = rhythm([stackOf([64, 96, 64, 128], { inner })]);
+  assert.deepEqual(found.map((f) => f.id), ["group-spacing"]);
+  assert.match(found[0].message, /64px apart, about the same as the 64px between sections/);
+  const tight = { ...inner, children: stackOf([16, 16, 16]).children };
+  assert.deepEqual(rhythm([stackOf([64, 96, 64, 128], { inner: tight })]), [], "tight groups inside sections pass");
+  assert.ok(RHYTHM.minSections >= 4 && RHYTHM.minSectionGap >= 32);
 });

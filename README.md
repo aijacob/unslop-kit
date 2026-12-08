@@ -37,7 +37,7 @@ The page follows the system theme, remembers a choice made with its switch, and 
 
 ## It can see
 
-`unslop-eyes` opens a page, file or URL in a real browser at phone, tablet and desktop widths and measures what is actually rendered: contrast, sideways scroll, tap targets, keyboard focus, spacing, type, glows, broken images, layout shift and script errors. It saves each screenshot twice, once as rendered and once with a numbered box on every finding, so the agent reads the picture and the measurement together.
+`unslop-eyes` opens a page, file or URL in a real browser at phone, tablet and desktop widths and measures what is actually rendered: contrast, sideways scroll, tap targets, keyboard focus, spacing and section rhythm, type, glows, broken images, layout shift and script errors. It saves each screenshot twice, once as rendered and once with a numbered box on every finding, so the agent reads the picture and the measurement together.
 
 ```sh
 npm run eyes -- http://localhost:3000 --out eyes

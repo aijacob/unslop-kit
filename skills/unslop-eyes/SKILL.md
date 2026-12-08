@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Unslop Eyes
@@ -57,6 +57,8 @@ If the browser cannot be installed where you are working, say so plainly. Do not
 |---|---|
 | `gradient-text`, `gradient-surface`, `glow` | Text clipped to a gradient, surfaces filled with a colored gradient, colored shadows with a wide blur |
 | `off-grid` | Paddings, gaps and margins that are not multiples of 4px, with the values and counts |
+| `flat-rhythm` | Four or more full-width sections with the same visible space between every one, padding included, so nothing reads as more important |
+| `group-spacing` | Blocks inside a section sitting as far apart as the sections themselves, so the section no longer reads as a group |
 | `type-sizes`, `type-families`, `heavy-weight`, `tiny-text` | More than 8 sizes or 3 families on a screen, weights of 800 and up, text under 12px |
 | `caps-tracked` | Uppercase labels with wide tracking |
 | `text-colors`, `radii` | More than 8 text colors or 6 corner radii on one screen |
@@ -76,7 +78,7 @@ Open the plain screenshots and answer these. The script cannot.
 - **The squint test.** Blur your view of the page. Does one thing stand out first, and is it the right thing?
 - **Five seconds.** From the first screen alone, what is this, who is it for, and what should I do next?
 - **Hierarchy.** Is there a clear first, second and third level, or is everything the same weight?
-- **Alignment and rhythm.** Do edges line up? Is spacing inside groups smaller than between them?
+- **Alignment and rhythm.** Do edges line up? Is spacing inside groups smaller than between them? `flat-rhythm` and `group-spacing` measure the clear cases; judge the rest by eye.
 - **Text over images.** Can every word be read where it sits?
 - **The phone screenshot.** Is the main action visible without scrolling? Did anything shrink instead of adapting?
 - **Each theme.** Does the dark theme have its own contrast and depth, or is it the light one inverted?

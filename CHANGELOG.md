@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0, 8 December 2026
+
+- **Spacing rhythm in `unslop-eyes`.** Two new measured findings on the rendered page:
+  - `flat-rhythm`: four or more full-width sections with the same visible space between every one, padding included. Identical gaps make every section equally important.
+  - `group-spacing`: blocks inside a section sitting as far apart as the sections themselves, so the section stops reading as a group.
+- `unslop-pro`, `ui-layout` and `ui-landing` now ask for gaps between sections that vary by meaning, and point to the new findings.
+- Thanks to the Instagram commenter who pointed out that the scanners only checked the 4px grid, not the rhythm.
+
 ## 1.0.0, 7 December 2026
 
 First public release.

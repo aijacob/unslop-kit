@@ -55,7 +55,107 @@ export const HINTS = {
   "headings": "Use one h1 and do not skip heading levels",
   "layout-shift": "Reserve space for late content: set image dimensions and avoid inserting content above the fold",
   "text-colors": "Reduce to three text roles from one neutral ramp, plus the accent",
+  "flat-rhythm": "Vary the space between sections by what they mean: more before a new topic, less between related ones",
+  "group-spacing": "Make the space inside a section clearly smaller than the space between sections, so groups read as groups",
 };
+
+// ---- Spacing rhythm ----
+// The browser side (stacks) measures blocks stacked on top of each other. This side decides,
+// so the rules can be tested without a browser.
+const median = (list) => {
+  const s = [...list].sort((a, b) => a - b);
+  return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
+};
+
+// Space a reader sees between two stacked blocks: the margin gap plus the padding on either side.
+export function visibleGaps(children) {
+  return children.slice(1).map((c, i) => Math.max(0, Math.round(c.top - children[i].bottom + children[i].pb + c.pt)));
+}
+
+// Page-level sections: at least 4 full-width blocks of real height, far enough apart to be sections, not cards.
+export const RHYTHM = { minSections: 4, minHeight: 160, minWidthShare: 0.9, minSectionGap: 32, sameWithin: 4, innerShare: 0.9, minInnerGap: 24 };
+
+export function rhythm(stacks, rules = RHYTHM) {
+  const findings = [];
+  for (const stack of stacks) {
+    const big = stack.children.filter((c) => c.h >= rules.minHeight && c.w >= stack.rect.w * rules.minWidthShare);
+    if (big.length < rules.minSections || big.length !== stack.children.length) continue;
+    const gaps = visibleGaps(stack.children);
+    const sectionGap = Math.min(...gaps);
+    if (sectionGap < rules.minSectionGap) continue;
+
+    if (Math.max(...gaps) - sectionGap <= rules.sameWithin) {
+      const first = stack.children[0];
+      findings.push({
+        id: "flat-rhythm", level: "slop", where: stack.where,
+        message: `${stack.children.length} sections, all ${Math.round(median(gaps))}px apart, so no section reads as more important than another`,
+        rect: { x: stack.rect.x, y: Math.round(first.bottom - first.pb), w: stack.rect.w, h: Math.max(4, gaps[0]) },
+      });
+    }
+    // A section whose own blocks sit as far apart as the sections do has lost its grouping.
+    for (const child of stack.children) {
+      const inner = child.inner;
+      if (!inner || inner.children.length < 3) continue;
+      const innerGap = median(visibleGaps(inner.children));
+      if (innerGap >= rules.minInnerGap && innerGap >= sectionGap * rules.innerShare) {
+        findings.push({
+          id: "group-spacing", level: "slop", where: inner.where,
+          message: `Blocks inside this section are ${Math.round(innerGap)}px apart, about the same as the ${sectionGap}px between sections`,
+          rect: inner.rect,
+        });
+        break;
+      }
+    }
+  }
+  return findings;
+}
+
+// Runs inside the page. Collects every element whose visible children are stacked top to bottom.
+/* c8 ignore start */
+function stacks() {
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return false;
+    const s = getComputedStyle(el);
+    return s.visibility !== "hidden" && s.display !== "none" && !/absolute|fixed/.test(s.position) && (s.cssFloat || "none") === "none";
+  };
+  const pathOf = (el) => {
+    const parts = [];
+    for (let n = el; n && n.nodeType === 1 && parts.length < 3; n = n.parentElement) {
+      let part = n.tagName.toLowerCase();
+      if (n.id) { parts.unshift(`${part}#${n.id}`); break; }
+      const cls = typeof n.className === "string" ? n.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".") : "";
+      if (cls) part += `.${cls}`;
+      parts.unshift(part);
+    }
+    return parts.join(" > ");
+  };
+  const box = (el) => {
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    return { top: r.top + scrollY, bottom: r.bottom + scrollY, h: r.height, w: r.width, pt: parseFloat(s.paddingTop) || 0, pb: parseFloat(s.paddingBottom) || 0 };
+  };
+  const found = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el.matches("script, style, svg, svg *, p, li, a, button, span, h1, h2, h3, h4, h5, h6, label, table *") || !visible(el)) continue;
+    const kids = [...el.children].filter(visible);
+    if (kids.length < 3) continue;
+    const boxes = kids.map(box);
+    const stacked = boxes.every((b, i) => i === 0 || b.top >= boxes[i - 1].bottom - 1);
+    if (!stacked) continue;
+    const r = el.getBoundingClientRect();
+    found.push({ el, kids, item: { where: pathOf(el), rect: { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) }, children: boxes } });
+  }
+  // Link each child to the shallowest stack inside it, so a section's own spacing can be compared.
+  for (const f of found) {
+    f.item.children.forEach((child, i) => {
+      const host = f.kids[i];
+      const inside = found.find((g) => g !== f && (g.el === host || host.contains(g.el)));
+      if (inside) child.inner = { where: inside.item.where, rect: inside.item.rect, children: inside.item.children };
+    });
+  }
+  return found.map((f) => f.item);
+}
+/* c8 ignore stop */
 
 // Runs inside the page. Must stay self-contained: it is serialized and sent to the browser.
 /* c8 ignore start */
@@ -443,6 +543,7 @@ async function main(argv) {
       await page.screenshot({ path: plain, fullPage: true });
 
       const raw = await page.evaluate(audit, { vw: width, perKind: 8 });
+      raw.findings.push(...rhythm(await page.evaluate(stacks)));
       for (const p of [...new Set(problems)].slice(0, 8)) raw.findings.push({ id: "page-error", level: "broken", message: p, where: "page", rect: null });
 
       if (!argv.includes("--no-focus") && width === Math.max(...widths)) {
