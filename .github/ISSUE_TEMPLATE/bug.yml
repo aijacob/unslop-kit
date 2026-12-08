@@ -1,0 +1,29 @@
+name: Bug or false positive
+description: A script fails, or a scanner flags something that is fine
+labels: [bug]
+body:
+  - type: input
+    id: script
+    attributes:
+      label: Skill and script
+      placeholder: unslop-copy, copy-scan.mjs
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: The smallest input that shows it
+      description: Remove anything private first. Never paste a real secret.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Node.js version and operating system

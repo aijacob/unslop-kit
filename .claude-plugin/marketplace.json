@@ -1,0 +1,15 @@
+{
+  "name": "aijacob",
+  "description": "unslop-kit by Athul Iyju Jacob: skills that find and fix AI-looking UI and copy",
+  "owner": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://athuliyjujacob.com/"
+  },
+  "plugins": [
+    {
+      "name": "unslop-kit",
+      "source": "./",
+      "description": "See, find and fix AI-looking UI and copy, then check security, SEO and speed before it ships: twenty-eight skills with a browser-based eye, zero-dependency scanners and a final gate"
+    }
+  ]
+}

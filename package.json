@@ -1,0 +1,37 @@
+{
+  "name": "unslop-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Skills that see, find and fix AI-looking UI and copy in light and dark themes, and check security, SEO and speed before it ships",
+  "type": "module",
+  "license": "(MIT AND CC-BY-4.0)",
+  "author": "Athul Iyju Jacob <https://athuliyjujacob.com/>",
+  "homepage": "https://github.com/aijacob/unslop-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/unslop-kit.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "gate": "node skills/unslop-gate/scripts/gate.mjs",
+    "eyes": "node skills/unslop-eyes/scripts/eyes.mjs",
+    "compare": "node skills/unslop-eyes/scripts/compare.mjs",
+    "autofix": "node skills/unslop-fix/scripts/autofix.mjs",
+    "slop-scan": "node skills/unslop-pro/scripts/slop-scan.mjs",
+    "copy-scan": "node skills/unslop-copy/scripts/copy-scan.mjs",
+    "secret-scan": "node skills/unslop-security/scripts/secret-scan.mjs",
+    "headers": "node skills/unslop-security/scripts/headers.mjs",
+    "seo-scan": "node skills/unslop-seo/scripts/seo-scan.mjs",
+    "perf-scan": "node skills/unslop-perf/scripts/perf-scan.mjs",
+    "contrast": "node skills/unslop-a11y/scripts/contrast.mjs",
+    "extract": "node skills/ui-design-system/scripts/extract.mjs",
+    "palette": "node skills/ui-color/scripts/palette.mjs",
+    "type-scale": "node skills/ui-typography/scripts/type-scale.mjs",
+    "shadow": "node skills/ui-depth/scripts/shadow.mjs",
+    "package": "node scripts/package-skills.mjs",
+    "screenshots": "node scripts/make-screenshots.mjs"
+  }
+}
