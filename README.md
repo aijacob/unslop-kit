@@ -17,16 +17,16 @@ The kit opens your page in a real browser and looks at it the way a designer doe
 
 By [Athul Iyju Jacob](https://athuliyjujacob.com/) ([@aijacob](https://github.com/aijacob)).
 
-![The same dashboard before and after: a purple, glowing, emoji-covered screen that fails the gate, and a quiet working dashboard with a real table of classes, a bar chart against last year and the kiln drawn in section, which passes](docs/screenshots/before-after.png)
+![The same dashboard before and after: a purple, glowing, emoji-covered screen that fails the gate, and a warm one in the studio's own colors, with each class shown by the pot it makes, a bar chart against last year and the kiln drawn in section, which passes](docs/screenshots/before-after.png)
 
 <sub>A fictional pottery studio dashboard, built for this README. Both pages are in [examples](examples), and every image here is made by [scripts/make-screenshots.mjs](scripts/make-screenshots.mjs) from real output of the scripts in this repository.</sub>
 
 ## Light and dark, lit from one side
 
-The fixed demo is one page with two themes. The dark one is not the light one inverted: the side panel is the darkest surface, the work area sits one step lighter, the accent gets paler, and the bars in the chart step back so the current week still leads. Every shadow, edge and recess in both themes comes from one light above the screen, printed by `ui-depth`'s generator from the two background colors.
+The fixed demo is one page with two themes. The dark one is not the light one inverted: the side panel is the darkest surface, cards sit one step lighter, the glazes turn paler, and the bars in the chart step back so the current week still leads. Every shadow, edge and recess in both themes comes from one light above the screen, printed by `ui-depth`'s generator from the two background colors.
 
 ```sh
-npm run shadow -- "#ffffff" --dark "#141816"
+npm run shadow -- "#efe9e1" --dark "#1c1815"
 ```
 
 ![The fixed demo in its light and dark themes, side by side](docs/screenshots/light-dark.png)
@@ -34,6 +34,12 @@ npm run shadow -- "#ffffff" --dark "#141816"
 ![Terminal output of the shadow generator: three layered shadow levels, a lit edge, a recess and a control treatment, tinted from the background](docs/screenshots/shadow.png)
 
 The page follows the system theme, remembers a choice made with its switch, and sets `color-scheme` so form controls and scrollbars follow. Open [examples/after.html](examples/after.html) to try it.
+
+## Three directions, then one
+
+When the direction is open, `unslop-pro` can make three real versions in one page with a switcher, so you pick by pointing instead of describing. The fixed demo was chosen this way: polished product, warm and crafted, and bold and colorful, all built from the same content. Open [examples/directions.html](examples/directions.html) and press 1, 2 or 3.
+
+![The three directions for the demo side by side: a polished product dashboard, the warm and crafted one that was chosen, and a bold colorful one](docs/screenshots/directions.png)
 
 ## It sees like a designer
 
@@ -243,9 +249,9 @@ All scripts need Node.js 20 or newer, have no dependencies and make no network r
 | `npm run perf-scan -- <path>` | Static page-speed checks for HTML |
 | `npm run contrast -- "#6b7280/#ffffff"` | WCAG contrast ratio |
 | `npm run extract -- <path>` | Inventory of colors, type, spacing, radii, shadows and motion |
-| `npm run palette -- "#2f6b57"` | Color roles for light and dark themes from one brand color, with a contrast proof |
+| `npm run palette -- "#9a6416"` | Color roles for light and dark themes from one brand color, with a contrast proof |
 | `npm run type-scale -- --fluid` | A type scale with line heights, tracking and fluid `clamp()` sizes |
-| `npm run shadow -- "#ffffff" --dark "#141816"` | Layered shadows, lit edges and recesses for light and dark themes, tinted from the background |
+| `npm run shadow -- "#efe9e1" --dark "#1c1815"` | Layered shadows, lit edges and recesses for light and dark themes, tinted from the background |
 | `node skills/unslop-responsive/scripts/shots.mjs <url>` | Screenshots at six widths with layout checks. Needs Playwright |
 | `node skills/unslop-pro/scripts/save-page.mjs <url> out.html` | Saves a live page as one HTML file with its styles inlined. Needs Playwright |
 | `npm run package` | Builds `dist/<skill>.skill` and `SHA256SUMS.txt` |

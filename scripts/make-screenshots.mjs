@@ -46,8 +46,8 @@ function runAsync(script, args, cwd = root) {
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const FONT = `Seravek, "Gill Sans Nova", "Fira Sans", Ubuntu, "Segoe UI", Calibri, sans-serif`;
 const MONO = `"DejaVu Sans Mono", "Cascadia Mono", Menlo, Consolas, monospace`;
-const PAPER = "#f3f5f3", SHEET = "#ffffff", INK = "#1e2320", MUTED = "#5c6660", ACCENT = "#2f6b57", ATTENTION = "#b42318";
-const LIFT = "0 2px 3px rgb(28 28 28 / 0.05), 0 6px 12px rgb(28 28 28 / 0.05), 0 12px 24px -3px rgb(28 28 28 / 0.08)";
+const PAPER = "#efe9e1", SHEET = "#fbf8f4", INK = "#2a2420", MUTED = "#6b5f55", ACCENT = "#7a5012", ATTENTION = "#973a23";
+const LIFT = "0 2px 3px rgb(36 29 20 / 0.05), 0 6px 12px rgb(36 29 20 / 0.05), 0 12px 24px -3px rgb(36 29 20 / 0.08)";
 
 function colorize(line) {
   let html = esc(line);
@@ -210,6 +210,30 @@ try {
   await runAsync("skills/unslop-eyes/scripts/eyes.mjs", [path.join(root, "examples", "after.html"), "--out", afterEyes, "--widths", "1440", "--states"], process.cwd());
   await shoot(browser, compare(path.join(eyesOut, "1440.squint.png"), path.join(afterEyes, "1440.squint.png"), ["Before", "bad", "squint view"], ["After", "ok", "squint view"]), "squint.png", { width: 1600 });
   fs.copyFileSync(path.join(afterEyes, "states.png"), path.join(out, "states.png"));
+
+  // 6. Variants: the three directions the demo was chosen from, side by side.
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 920 }, deviceScaleFactor: 1 });
+    await page.goto(pathToFileURL(path.join(root, "examples", "directions.html")).href);
+    await page.evaluate(() => { document.querySelector(".switcher").style.visibility = "hidden"; });
+    const shots = [];
+    for (const n of ["1", "2", "3"]) {
+      await page.keyboard.press(n);
+      await page.waitForTimeout(150);
+      const file = path.join(work, `direction-${n}.png`);
+      await page.screenshot({ path: file, clip: { x: 0, y: 0, width: 1440, height: 920 } });
+      shots.push(file);
+    }
+    await page.close();
+    const img = (f) => pathToFileURL(f).href;
+    const names = ["Polished product", "Warm and crafted, chosen", "Bold and colorful"];
+    const html = `<!doctype html><meta charset="utf-8"><style>
+      body { margin: 0; padding: 32px; width: 2400px; box-sizing: border-box; background: ${PAPER}; font-family: ${FONT}; color: ${INK}; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+      figure { margin: 0; } figcaption { margin: 0 0 12px; font-size: 22px; font-weight: 500; }
+      img { display: block; width: 100%; border-radius: 10px; box-shadow: ${LIFT}; }
+    </style>${shots.map((f, i) => `<figure><figcaption>${names[i]}</figcaption><img src="${img(f)}" alt=""></figure>`).join("")}`;
+    await shoot(browser, html, "directions.png", { width: 2400, scale: 1 });
+  }
   console.log("docs/screenshots/states.png");
   await shoot(browser, terminal("node skills/unslop-eyes/scripts/eyes.mjs examples/before.html --widths 1440", eyesLog), "eyes.png", { width: 1000 });
 
@@ -217,10 +241,10 @@ try {
   await shoot(browser, terminal("node skills/unslop-fix/scripts/autofix.mjs examples/before.html", run("skills/unslop-fix/scripts/autofix.mjs", ["examples/before.html"])), "autofix.png", { width: 1000 });
 
   // 6. A palette from one brand color, with its contrast proof.
-  await shoot(browser, terminal('node skills/ui-color/scripts/palette.mjs "#2f6b57" --tint 0.3 --table', run("skills/ui-color/scripts/palette.mjs", ["#2f6b57", "--tint", "0.3", "--table"])), "palette.png", { width: 1000 });
+  await shoot(browser, terminal('node skills/ui-color/scripts/palette.mjs "#9a6416" --tint 0.3 --table', run("skills/ui-color/scripts/palette.mjs", ["#9a6416", "--tint", "0.3", "--table"])), "palette.png", { width: 1000 });
 
   // 6b. Shadows, edges and recesses from one light source, tinted from the page background.
-  await shoot(browser, terminal('node skills/ui-depth/scripts/shadow.mjs "#f3f5f3" --levels 3', run("skills/ui-depth/scripts/shadow.mjs", ["#f3f5f3", "--levels", "3"]), { width: 1120 }), "shadow.png", { width: 1120 });
+  await shoot(browser, terminal('node skills/ui-depth/scripts/shadow.mjs "#efe9e1" --levels 3', run("skills/ui-depth/scripts/shadow.mjs", ["#efe9e1", "--levels", "3"]), { width: 1120 }), "shadow.png", { width: 1120 });
 
   // 7. The preference brief.
   await shoot(browser, brief(fs.readFileSync(path.join(root, "examples", "brief.example.md"), "utf8")), "brief.png", { width: 920 });
