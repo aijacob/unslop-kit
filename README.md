@@ -13,7 +13,7 @@
 
 Twenty-eight skills for Claude Code, Claude, Codex and other agents that see, find and fix what generated work gets wrong: the purple gradients, emoji icons and shouting copy, and also the parts nobody sees until launch, like a login with no attempt limit, a key pasted into the frontend, a missing page title or a 4 MB hero image.
 
-The kit opens your page in a real browser and looks at it, asks for your preferences before it guesses, fixes what it finds in a loop, holds its own output to the same rules, and ends at one gate that says pass or fail.
+The kit opens your page in a real browser and looks at it the way a designer does, asks for your preferences before it guesses, fixes what it finds in a loop, holds its own output to the same rules, and ends at one gate that says pass or fail.
 
 By [Athul Iyju Jacob](https://athuliyjujacob.com/) ([@aijacob](https://github.com/aijacob)).
 
@@ -35,14 +35,22 @@ npm run shadow -- "#eef1ee" --dark "#121614"
 
 The page follows the system theme, remembers a choice made with its switch, and sets `color-scheme` so form controls and scrollbars follow. Open [examples/after.html](examples/after.html) to try it.
 
-## It can see
+## It sees like a designer
 
-`unslop-eyes` opens a page, file or URL in a real browser at phone, tablet and desktop widths and measures what is actually rendered: contrast, sideways scroll, tap targets, keyboard focus, spacing and section rhythm, type, glows, broken images, layout shift and script errors. It saves each screenshot twice, once as rendered and once with a numbered box on every finding, so the agent reads the picture and the measurement together.
+`unslop-eyes` opens a page, file or URL in a real browser at phone, tablet, laptop and desktop widths and measures what is actually rendered: contrast, sideways scroll, tap targets, keyboard focus, spacing and section rhythm, edges that almost line up, type, glows, broken images, layout shift and script errors. It saves each screenshot twice, once as rendered and once with a numbered box on every finding, so the agent reads the picture and the measurement together.
 
 ```sh
-npm run eyes -- http://localhost:3000 --out eyes
+npm run eyes -- http://localhost:3000 --out eyes --states --stress
 npm run compare -- eyes/1440.png eyes-after/1440.png
 ```
+
+Then it looks the way a designer does. It blurs the page and ranks what still pulls the eye, measured from the pixels, and flags a page where two things tie or nothing leads. It saves a grayscale view, to show a layout that only works in color, and an outline of every box. It catches the habits of generated pages that only show once rendered: one word of a headline in another color, a small label above every heading, a menu that grows from its center.
+
+![The squint view of both demos: the slop demo's bars and glowing buttons compete for the eye, the fixed one leads with its main action and title](docs/screenshots/squint.png)
+
+`--states` presses every control and lays out default, hover, focus, pressed and disabled side by side, flagging any control that does not respond to a press. `--stress` reloads the page with long text and huge numbers, right to left, and with every list emptied, and reports what breaks.
+
+![A contact sheet of the fixed demo's controls in their default, hover, focus, pressed and disabled states](docs/screenshots/states.png)
 
 ![The slop demo with numbered boxes on its measured findings](docs/screenshots/eyes-marked.png)
 
@@ -69,9 +77,9 @@ The automatic fixes are the ones with a single right answer. Copy, color, layout
 
 | Skill | What it does |
 |---|---|
-| [`unslop-eyes`](skills/unslop-eyes) | Looks at the rendered page at three widths, measures it, and marks every finding on a screenshot. Includes a pixel diff for before and after |
-| [`unslop-fix`](skills/unslop-fix) | Runs the see, fix and verify loop until the page is clean, with a checkpoint, safe automatic fixes and proof at the end |
-| [`unslop-pro`](skills/unslop-pro) | The core. Audits a page, project, Elementor block or live URL with a 30-check scanner and a catalog of tells, agrees a short design intent with you, then fixes in eight layers from structure to motion, or writes a fix list without touching code |
+| [`unslop-eyes`](skills/unslop-eyes) | Looks at the rendered page at four widths like a designer: measures it, marks every finding, ranks what pulls the eye in a squint view, shows every control's states, and stress-tests the layout. Includes a pixel diff for before and after |
+| [`unslop-fix`](skills/unslop-fix) | Runs the see, fix and verify loop until the page is clean, with a checkpoint, safe automatic fixes, a check that no link, field or handler was lost, a fresh-eyes review and proof at the end |
+| [`unslop-pro`](skills/unslop-pro) | The core. Audits a page, project, Elementor block or live URL with a 34-check scanner and a catalog of tells, agrees a short design intent with you, then fixes in eight layers from structure to motion, makes it bolder or quieter, shows three variants with a switcher, or writes a fix list without touching code |
 | [`unslop-copy`](skills/unslop-copy) | Finds and rewrites the tells of AI-written copy in pages, ads, emails and posts, keeping every fact |
 | [`unslop-a11y`](skills/unslop-a11y) | An accessibility pass against WCAG 2.2 AA, with a contrast checker |
 | [`unslop-motion`](skills/unslop-motion) | Removes motion that explains nothing and tunes the rest |
@@ -91,7 +99,7 @@ The automatic fixes are the ones with a single right answer. Copy, color, layout
 | Skill | What it does |
 |---|---|
 | [`unslop-brief`](skills/unslop-brief) | Interviews you about product, brand, taste, stack, voice and security, and saves the answers for every other skill |
-| [`ui-critique`](skills/ui-critique) | A ranked design review from a screenshot or a live page, the way a senior designer would give it |
+| [`ui-critique`](skills/ui-critique) | A ranked design review from a screenshot or a live page, the way a senior designer would give it, with a usability pass rated by severity |
 | [`ui-color`](skills/ui-color) | Color systems for light and dark themes from one brand color, generated in OKLCH and proven for contrast |
 | [`ui-dark-mode`](skills/ui-dark-mode) | Dark themes as their own design: surface steps, calmer accents, depth without heavy shadows, and a switch that follows the system, remembers a choice and never flashes |
 | [`ui-depth`](skills/ui-depth) | Believable light: elevation levels, layered tinted shadows, lit edges, recesses and reflection from one light source, with a shadow token generator |
@@ -102,7 +110,7 @@ The automatic fixes are the ones with a single right answer. Copy, color, layout
 | [`ui-details`](skills/ui-details) | The finishing pass that reads as made by a person: numerals, wrapping, alignment by eye, nested corners, real content |
 | [`ui-rtl`](skills/ui-rtl) | Arabic, Hebrew, Persian and Urdu done properly: direction, logical CSS, what mirrors and what does not, type, numerals and mixed text |
 | [`ui-landing`](skills/ui-landing) | A whole landing page as an argument: section order, offer, real proof, objections, one action |
-| [`ui-design-system`](skills/ui-design-system) | Extracts the design system a codebase really uses and writes DESIGN.md plus tokens |
+| [`ui-design-system`](skills/ui-design-system) | Extracts the design system a codebase really uses and writes DESIGN.md plus tokens, or starts a new look from twelve original directions |
 | [`ui-hero`](skills/ui-hero) | A first screen that says what the product does, shows something true and loads fast |
 | [`ui-forms`](skills/ui-forms) | Forms people finish: short, accessible, kindly validated, hard to spam |
 | [`ui-dashboard`](skills/ui-dashboard) | Dashboards with one clear hierarchy, honest charts and every state designed |
@@ -138,11 +146,13 @@ git clone https://github.com/aijacob/unslop-kit
 mkdir -p ~/.agents/skills && cp -r unslop-kit/skills/* ~/.agents/skills/
 ```
 
-### Any agent that reads a skills folder
+### Cursor, OpenCode, Gemini CLI and other agents
 
 ```sh
 npx skills add aijacob/unslop-kit
 ```
+
+The skills follow the open SKILL.md format, so any agent that reads a skills folder can use them. [AGENTS.md](AGENTS.md) tells an agent working in this repository how the kit is laid out and which rules it keeps.
 
 On Windows PowerShell:
 
@@ -173,9 +183,15 @@ is the contact form safe, accessible and fast on mobile?
 is this ready to ship?
 ```
 
+## It watches while it works
+
+Installed as a Claude Code plugin, the kit also runs on its own. After every edit to a UI file, it scans that file and tells the agent about any blocking design tell, with the line and the fix. When the agent tries to finish, it runs the gate on every file edited in the session and sends the agent back to fix what blocks, at most three times, so a session cannot end in a loop.
+
+Set `UNSLOP_HOOKS=off` to turn it off for a session, or `UNSLOP_HOOK_LEVEL=warn` to hear about warnings too. Installed some other way, copy [hooks/settings-snippet.json](hooks/settings-snippet.json) into your `.claude/settings.json` and change the path.
+
 ## It asks before it guesses
 
-Generic output comes from missing decisions. `unslop-brief` reads what your project already says, asks only what is left, and saves the answers to `.unslop/brief.md`. Every other skill reads that file first, asks at most four questions of its own, and states the default it used for anything you skipped.
+Generic output comes from missing decisions. `unslop-brief` reads what your project already says, asks only what is left, and saves the answers to `.unslop/brief.md`. Every other skill reads that file first, asks at most four questions of its own, and states the default it used for anything you skipped. When you correct a choice in a way that should hold next time, the skill writes it to the brief's learned rules, so you say it once.
 
 ![A filled-in brief: product, brand, taste, copy voice, stack, working style, targets and security, each line marked as said, found or default](docs/screenshots/brief.png)
 
@@ -214,11 +230,12 @@ All scripts need Node.js 20 or newer, have no dependencies and make no network r
 
 | Command | What it does |
 |---|---|
-| `npm run eyes -- <url-or-file>` | Screenshots at three widths with measured, numbered findings. Needs Playwright |
+| `npm run eyes -- <url-or-file>` | Screenshots at four widths with measured, numbered findings, plus squint, value and outline views. `--states`, `--stress`, `--dark`. Needs Playwright |
 | `npm run compare -- a.png b.png` | Pixel diff between two screenshots. Needs Playwright |
 | `npm run autofix -- <path>` | Lists the safe mechanical fixes; `--write` applies them |
-| `npm run gate -- <path>` | Every scanner, one verdict. `--strict`, `--only`, `--json` |
-| `npm run slop-scan -- <path>` | The 30-check design slop scanner for CSS and markup |
+| `npm run preserve -- snapshot <path>` | Records every link, form, field, handler and heading; `check` proves a redesign kept them |
+| `npm run gate -- <path>` | Every scanner, one verdict and a score out of 100 per area. `--strict`, `--only`, `--json` |
+| `npm run slop-scan -- <path>` | The 34-check design slop scanner for CSS and markup |
 | `npm run copy-scan -- <path>` | AI-copy tells with file and line |
 | `npm run secret-scan -- <path>` | Committed secrets and risky code patterns |
 | `npm run headers -- <url>` | Grades security headers and cookie flags. Sends GET requests to that URL |

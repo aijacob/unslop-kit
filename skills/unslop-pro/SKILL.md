@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Unslop Pro
@@ -22,7 +22,7 @@ Two rules sit above everything here:
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. How much may change: tidy what is there, rework what needs it, or rebuild the surface? [decide from the audit and say which]
 2. Change the code, or write a fix list only? [change the code, after you confirm the intent]
@@ -38,6 +38,9 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only
 | "audit", "review", "what is wrong with this" | `audit`: findings and a fix list in `unslop-plan.md` | No |
 | "quick check", "scan" | `quick`: the scanner plus a look, findings in the reply | No |
 | "just the color", "only the copy" | One layer, as a fix or as findings | As asked |
+| "make it bolder", "more character", "it is too safe" | `bolder`: push the one memorable thing further, keep the rest quiet | Yes |
+| "tone it down", "too loud", "calmer" | `quieter`: remove emphasis until one thing leads | Yes |
+| "show me options", "a few directions" | `variants`: three real versions in one file with a switcher | Yes |
 
 Audit and quick never edit source. If the user then says to fix it, switch modes on their word.
 
@@ -47,7 +50,7 @@ Audit and quick never edit source. If the user then says to fix it, switch modes
 
 Judge what people see, not only the code.
 
-- With `unslop-eyes` installed, run its `eyes.mjs` on the page. It gives screenshots at three widths with every measured finding numbered.
+- With `unslop-eyes` installed, run its `eyes.mjs` on the page with `--states`. It gives screenshots at four widths with every measured finding numbered, a squint view that ranks what pulls the eye, a grayscale view, an outline of every box, and a contact sheet of every control in each state.
 - **Only a live address?** `node <skill folder>/scripts/save-page.mjs <url> work/page.html` saves the page as one HTML file with its styles inlined, plus a screenshot of the live page. Work on a copy of that file. It needs Playwright: `npm install -D playwright`, then `npx playwright install chromium`.
 - **Only a screenshot?** Rebuild the screen as one static HTML file that matches it, and treat that as the original.
 - **Elementor HTML blocks?** Read [references/elementor.md](references/elementor.md) first. Its rules win where they differ.
@@ -62,12 +65,13 @@ Before judging anything, find out what is already decided:
 - **The system in use:** where colors, type sizes, spacing and radii come from. If they come from nowhere, that is the first finding (with `ui-design-system` installed, extract what is there).
 - **The brand:** logo, colors and typefaces that appear on purpose.
 - **What must not move:** forms, tracking, legal text, anything the user or the brief marks off limits.
+- **Snapshot what the page does.** With `unslop-fix` installed, run `node <fix skill folder>/scripts/preserve.mjs snapshot <path>` before you edit. It records every link, form, field, button, id, handler, label, heading and script, so step 7 can prove none of them was lost.
 
 ### 3. Audit
 
 Gather findings from three places into one list. One line each: what it is, where it is, how bad.
 
-1. **The scanner.** `node <skill folder>/scripts/slop-scan.mjs <path>` checks CSS and markup for the tells a script can see, with file and line: gradient text, glows, heavy black shadows, pure black surfaces, hue gradients, `transition: all`, hover jumps, removed focus outlines, clickable divs, placeholder images, a dark theme with no `color-scheme`, sprawl in sizes, colors, radii and spacing. The list is in [references/checks.md](references/checks.md). Node 20 or newer, no dependencies.
+1. **The scanner.** `node <skill folder>/scripts/slop-scan.mjs <path>` checks CSS and markup for the tells a script can see, with file and line: gradient text, glows, heavy black shadows, pure black surfaces, hue gradients, `transition: all`, hover jumps, removed focus outlines, clickable divs, placeholder images, linear easing on transitions, arrows typed onto labels, buttons with no pressed state, forms that go nowhere, a dark theme with no `color-scheme`, sprawl in sizes, colors, radii and spacing. The list is in [references/checks.md](references/checks.md). Node 20 or newer, no dependencies.
 2. **The catalog.** Go through [references/tells.md](references/tells.md), the tells that need eyes: sameness, emphasis everywhere, decoration standing in for content.
 3. **The rendered page.** The eyes report if you have it, otherwise your own look at each width.
 
@@ -155,12 +159,35 @@ When a named skill is not installed, do the layer from the rules above and the v
 - Check each theme on its own.
 - With `ui-details` installed, run its finishing pass last: numbers, wrapping, alignment by eye, nested corners.
 - For Arabic or other right-to-left versions, check them with `ui-rtl`.
-- Confirm that everything outside the change still works: forms, links, tracking.
+- Confirm that everything outside the change still works: forms, links, tracking. With the snapshot from step 2, run `preserve.mjs check <path>`. Anything it lists as lost goes back, or the report says why it went and who agreed.
+- Get fresh eyes. Follow [references/fresh-eyes.md](references/fresh-eyes.md): a reviewer that sees only the after screenshots and the brief says what it sees. Fix what it finds or list it.
 - Apply the last test: put another product's name on the screen. If it still fits, the Focus and the words are not specific enough yet.
 
 ### 8. Report
 
 Lead with anything that needs the user's decision. Then the four intent lines, what changed in each layer in a line or two, what was left alone and why, claims that need confirming, image prompts if any, and what you could not check.
+
+## Bolder and quieter
+
+Both keep the brand and the content. They move the same dial in opposite directions.
+
+**Bolder** spends the boldness in one place:
+- Pick the one element from the Focus line and make it unmistakable: a size step or two up, the only use of the accent, the most space around it, or a real image at full width.
+- Give the type a point of view: a display face with character for the one heading level that carries the page, or a tighter, heavier setting of the existing face.
+- Take one structural risk the product can justify: an asymmetric grid, a number set huge, a photo that bleeds off the edge.
+- Everything else gets quieter to make room. Bolder never means more effects; no glows, gradients or motion are added.
+
+**Quieter** removes emphasis until one thing leads:
+- Count what is bold, colored, boxed, badged or moving. Keep one of each kind at most.
+- Turn secondary buttons into text links, cards into a list, badges into plain text.
+- Step type down to two or three sizes on the screen. Let space and alignment carry the grouping.
+- Keep the accent for the one action that matters.
+
+Check both with the squint view from `unslop-eyes`: bolder should make number 1 stand clearly apart, quieter should leave nothing else competing with it.
+
+## Variants
+
+For `variants`, follow [references/variants.md](references/variants.md): three versions that each answer the Focus line differently, in one file built from [assets/variants.html](assets/variants.html), each held to the same checks. The user picks, then you finish the one they chose and remove the rest.
 
 ## Audit mode: the fix list
 

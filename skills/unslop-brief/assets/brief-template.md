@@ -62,6 +62,12 @@ Do not put passwords, keys, tokens or customer data in this file.
 - Privacy laws that apply: 
 - Where secrets are kept: 
 
+## Learned rules
+
+Rules the user gave while working, in their words, newest last. Every skill follows these before its own defaults.
+
+- 
+
 ## Change log
 
 - YYYY-MM-DD: brief created

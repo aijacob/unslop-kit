@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # UI Dark Mode
@@ -15,7 +15,7 @@ Part of unslop-kit by Athul Iyju Jacob. A dark theme is a second design of the s
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. Which theme do people get first: the system's, light or dark? [the system's, with a switch that remembers the choice]
 2. Is there a light theme to match, and may it change too? [match the light theme and leave it as it is]

@@ -50,6 +50,8 @@ export const CHECKS = [
   { id: "placeholder", why: "Placeholder text", re: /lorem ipsum|\[(x|name|company|insert[^\]]*)\]|\bTODO\b|\bTBD\b|\bXXX\b/i },
   { id: "generic-button", why: "Generic button. Name the outcome",
     re: /<(button|a)\b[^>]*>\s*(submit|click here|learn more|read more|get started)\s*<\/(button|a)>/i },
+  { id: "dot-meta", why: "Meta string joined with middle dots. Pick the one or two facts that matter and write them as words, or give each its own labelled place",
+    re: /[^\s\u00B7\u2022]+\s+[\u00B7\u2022]\s+[^\s\u00B7\u2022]+[^\u00B7\u2022]{0,40}\s+[\u00B7\u2022]\s+\S/ },
 ];
 
 const SMALL = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "with", "&"]);

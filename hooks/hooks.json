@@ -1,0 +1,20 @@
+{
+  "description": "unslop-kit: scan each edited UI file for design tells, and run the gate on edited files before the agent finishes. Set UNSLOP_HOOKS=off to turn off.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/unslop-hook.mjs\" post", "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/unslop-hook.mjs\" stop", "timeout": 90 }
+        ]
+      }
+    ]
+  }
+}

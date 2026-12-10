@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # UI Critique
@@ -17,7 +17,7 @@ It reviews; it does not edit. Fixing is a separate step the user asks for.
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. What is this screen for, and who uses it? [take it from the page and say what you assumed]
 2. What stage is it at: early direction, nearly done, already live? [nearly done: focus on what to change, not on starting over]
@@ -29,9 +29,10 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only
 1. **See it.** Open the design itself: the screenshot the user gave, or the rendered page at phone and desktop widths (with `unslop-eyes`). Never critique from the code alone, and say which images you looked at.
 2. **First impression, before analysis.** Look for five seconds and write down: what did I notice first, what is this, what would I do next? Those three answers are data. Do not edit them afterwards.
 3. **Walk the lenses** below, noting only what matters.
-4. **Rank.** Sort what you found by how much it hurts the screen's purpose. A critique with fifteen equal points is not a critique.
-5. **Write it** in the format below.
-6. **Check yourself:** is each point something you can point to on the screen, and does each have a concrete suggestion?
+4. **Usability pass.** For anything people operate, not only look at, go through the ten questions in [references/heuristics.md](references/heuristics.md) and rate each problem from 0 to 4.
+5. **Rank.** Sort what you found by how much it hurts the screen's purpose. A critique with fifteen equal points is not a critique.
+6. **Write it** in the format below.
+7. **Check yourself:** is each point something you can point to on the screen, and does each have a concrete suggestion?
 
 ## The lenses
 
@@ -41,7 +42,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only
 - Is the copy specific to this product? Would it fit a competitor unchanged?
 
 **Hierarchy**
-- Blur your eyes. What stands out first, and is it the right thing?
+- Blur your eyes. What stands out first, and is it the right thing? With `unslop-eyes` installed, open its `<width>.squint.png`: it ranks what pulls the eye, measured from the blurred page.
 - Are there clear first, second and third levels, or is everything medium?
 - Does anything shout that should whisper: a badge, a secondary button, a decorative graphic?
 
@@ -91,6 +92,9 @@ What to change, in order
 
 Smaller notes
 Short list of details, grouped.
+
+Usability (when the screen is operated)
+- [severity 0 to 4] The problem, where, the fix, and which of the ten questions it fails. Most severe first.
 
 If you only do one thing
 The single change with the most effect.

@@ -38,6 +38,11 @@ test("copy-scan finds the common tells", () => {
   }
 });
 
+test("copy-scan flags middle-dot meta strings, not a single dot", () => {
+  assert.deepEqual(scanText("<p>Design \u00B7 Engineering \u00B7 Dubai</p>", "a.html").map((f) => f.check), ["dot-meta"]);
+  assert.deepEqual(scanText("<p>Athul \u00B7 4 min read</p>", "b.html"), []);
+});
+
 test("copy-scan stays quiet on plain copy and skips code blocks", () => {
   const html = "<style>.a::after{content:'Unlock!'}</style>\n<h2>Robotics classes for ages 8 to 16</h2>\n<p>Book a free trial class in Mirdif.</p>\n<script>if (a !== b) run()</script>";
   assert.deepEqual(scanText(html, "b.html"), []);

@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # UI Design System
@@ -15,7 +15,7 @@ Part of unslop-kit by Athul Iyju Jacob. Most generated sites have a design syste
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. When the brand book and the code disagree, which is right? [the brand book]
 2. Which token format do you want? [the one the project already uses]
@@ -26,7 +26,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only
 
 1. **Gather sources.** In order of authority: the brand book or brand guidelines the user names, existing token files (`tokens.css`, `tailwind.config`, `theme.json`, Elementor kit globals), then the code and the rendered pages.
 2. **Inventory.** `node <skill folder>/scripts/extract.mjs <folder> > inventory.md` lists every color, font family, size, weight, spacing value, radius, shadow, duration, easing and custom property with use counts, flags near-duplicate colors and lists spacing that is off the 4px grid. Add `--json` for data. For a live site with no code, save the page first (with `unslop-pro`, its `save-page.mjs`) and run the extractor on the saved file.
-3. **Decide.** Turn the inventory into a system (see Decisions). Ask the user only about real forks, like two competing brand reds.
+3. **Decide.** Turn the inventory into a system (see Decisions). Ask the user only about real forks, like two competing brand reds. When there is no brand yet, or the user wants a new look, start from the closest of the twelve directions in [references/directions.md](references/directions.md) and change it until it belongs to this product. Never ship one of them unchanged.
 4. **Write it down.** `DESIGN.md` plus tokens in the project's format (see Deliverables).
 5. **Map the migration.** A table of every old value and the token that replaces it, so the change can be applied mechanically.
 

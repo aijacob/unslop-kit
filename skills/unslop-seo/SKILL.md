@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Unslop SEO
@@ -17,7 +17,7 @@ It works on what is on the page. It does not promise rankings, and it never inve
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. What should this page be found for, and by whom? One main topic and the place, if local. [take it from the page's own headline]
 2. Which pages or sections are in scope? [the page in front of you]

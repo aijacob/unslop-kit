@@ -1,6 +1,6 @@
 {
   "name": "unslop-kit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Skills that see, find and fix AI-looking UI and copy in light and dark themes, and check security, SEO and speed before it ships",
   "type": "module",
@@ -31,6 +31,7 @@
     "palette": "node skills/ui-color/scripts/palette.mjs",
     "type-scale": "node skills/ui-typography/scripts/type-scale.mjs",
     "shadow": "node skills/ui-depth/scripts/shadow.mjs",
+    "preserve": "node skills/unslop-fix/scripts/preserve.mjs",
     "package": "node scripts/package-skills.mjs",
     "screenshots": "node scripts/make-screenshots.mjs"
   }

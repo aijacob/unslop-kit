@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Variants: header for Clayroom</title>
+  <meta name="description" content="Three versions of one screen side by side, with a switcher to compare them in place.">
+  <style>
+    /* Variants template from unslop-kit by Athul Iyju Jacob. Put each version of the screen in its own
+       section with data-variant, name it in data-name, and delete this comment. */
+    :root { color-scheme: light dark; --bg: #f5f6f4; --ink: #1d221f; --ink-2: #4d5650; --bar: #ffffff; --line: #d9ddd8; --on: #1d221f; --on-text: #ffffff; --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+    @media (prefers-color-scheme: dark) { :root { --bg: #171b19; --ink: #e8ece9; --ink-2: #a9b2ac; --bar: #222825; --line: #39413c; --on: #e8ece9; --on-text: #171b19; } }
+    * { box-sizing: border-box; margin: 0; }
+    body { background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+    [data-variant][hidden] { display: none; }
+    .switcher { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bar); box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.12); z-index: 10; }
+    .switcher button { min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font: 500 14px/20px system-ui, sans-serif; cursor: pointer; transition: background-color 140ms var(--ease), color 140ms var(--ease); }
+    .switcher button:hover { color: var(--ink); background: var(--bg); }
+    .switcher button:active { transform: scale(0.97); }
+    .switcher button[aria-pressed="true"] { background: var(--on); color: var(--on-text); }
+    .switcher button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .switcher kbd { margin-left: 8px; font: inherit; opacity: 0.6; }
+    @media (prefers-reduced-motion: reduce) { .switcher button { transition: none; } }
+    /* Sample content, replace with the real screen */
+    .sample { min-height: 100vh; padding: 48px 24px 96px; display: grid; place-content: center; gap: 12px; text-align: center; }
+    .sample h1 { font-size: 32px; line-height: 1.2; font-weight: 600; }
+    .sample p { color: var(--ink-2); max-width: 48ch; }
+  </style>
+</head>
+<body>
+  <section data-variant data-name="Calendar first">
+    <div class="sample"><h1>This week at Clayroom</h1><p>The schedule leads. Bookings open from the class itself.</p></div>
+  </section>
+  <section data-variant data-name="Next class first" hidden>
+    <div class="sample"><h1>Next class: wheel throwing, 6pm</h1><p>One class at a time, with the seats left beside it.</p></div>
+  </section>
+  <section data-variant data-name="Studio photo first" hidden>
+    <div class="sample"><h1>A clay studio in Al Quoz</h1><p>A photo of the studio carries the page. The schedule sits below it.</p></div>
+  </section>
+
+  <nav class="switcher" aria-label="Versions of this screen"></nav>
+
+  <script>
+    // Builds one button per variant. Keys 1 to 9 switch too, and the choice is kept in the address.
+    (function () {
+      var variants = Array.prototype.slice.call(document.querySelectorAll("[data-variant]"));
+      var bar = document.querySelector(".switcher");
+      var buttons = variants.map(function (section, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = section.getAttribute("data-name") || "Version " + (i + 1);
+        var key = document.createElement("kbd");
+        key.textContent = String(i + 1);
+        b.appendChild(key);
+        b.addEventListener("click", function () { show(i); });
+        bar.appendChild(b);
+        return b;
+      });
+      function show(n) {
+        variants.forEach(function (s, i) { s.hidden = i !== n; buttons[i].setAttribute("aria-pressed", String(i === n)); });
+        history.replaceState(null, "", "#v" + (n + 1));
+      }
+      document.addEventListener("keydown", function (e) {
+        var n = Number(e.key) - 1;
+        if (!e.metaKey && !e.ctrlKey && !e.altKey && n >= 0 && n < variants.length && !/input|textarea|select/i.test(e.target.tagName)) show(n);
+      });
+      var start = Number((location.hash.match(/^#v(\d+)$/) || [])[1]) - 1;
+      show(start >= 0 && start < variants.length ? start : 0);
+    })();
+  </script>
+</body>
+</html>

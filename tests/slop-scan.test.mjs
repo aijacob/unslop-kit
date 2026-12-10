@@ -23,6 +23,8 @@ const TRIGGERS = {
   "blur-blob": [".o { filter: blur(80px); }", "a.css"],
   "transition-all": [".t { transition: all 0.2s ease-out; }", "a.css"],
   "ease-in": [".e { transition: opacity 0.2s ease-in; }", "a.css"],
+  "linear-easing": [".s { transition: opacity 160ms linear; }", "a.css"],
+  "arrow-label": ['<a href="/docs">Read the docs \u2192</a>', "a.html"],
   "slow-transition": [".s { transition: opacity 0.8s ease-out; }", "a.css"],
   "hover-jump": [".card:hover { transform: translateY(-8px) scale(1.05); }", "a.css"],
   "endless-motion": [".p { animation: pulse 2s infinite; }", "a.css"],
@@ -37,8 +39,8 @@ const TRIGGERS = {
 };
 
 test("slop-scan: the check list is complete and well formed", () => {
-  assert.equal(CHECKS.length, 20);
-  assert.equal(FILE_CHECKS.length, 10);
+  assert.equal(CHECKS.length, 22);
+  assert.equal(FILE_CHECKS.length, 12);
   const all = [...CHECKS, ...FILE_CHECKS];
   assert.equal(new Set(all.map((c) => c.id)).size, all.length, "check ids are unique");
   for (const c of all) {
@@ -112,6 +114,28 @@ test("slop-scan: natural shadows pass, and a dark theme needs color-scheme", () 
   assert.deepEqual(ids('<meta name="color-scheme" content="light dark">\n<style>@media (prefers-color-scheme: dark) { body { color: #eee; } }</style>', "a.html"), []);
 });
 
+test("slop-scan: linear stays fine on loops and custom linear() curves", () => {
+  assert.deepEqual(ids(".spin { animation: turn 1s linear infinite; }\n@media (prefers-reduced-motion: reduce){.spin{animation:none}}"), ["endless-motion"]);
+  assert.deepEqual(ids(".a { transition: transform 200ms linear(0, 0.6 20%, 1); }\n@media (prefers-reduced-motion: reduce){.a{transition:none}}"), []);
+  assert.deepEqual(ids('<div class="animate-spin ease-linear"></div>', "a.html"), []);
+});
+
+test("slop-scan: buttons need a pressed state, forms need somewhere to go", () => {
+  assert.deepEqual(ids("<style>.btn:hover { background: #333; }</style>\n<button class=\"btn\">Save</button>", "a.html"), ["no-press"]);
+  assert.deepEqual(ids("<style>.btn:hover { background: #333; } .btn:active { background: #222; }</style>\n<button class=\"btn\">Save</button>", "a.html"), []);
+  assert.deepEqual(ids('<button class="hover:bg-stone-800">Save</button>', "a.html"), ["no-press"]);
+  assert.deepEqual(ids('<button class="hover:bg-stone-800 active:bg-stone-900">Save</button>', "a.html"), []);
+  assert.deepEqual(ids("<form>\n<input name=q aria-label=Search>\n</form>", "a.html"), ["dead-form"]);
+  assert.deepEqual(ids('<form action="/search">\n<input name=q aria-label=Search>\n</form>', "a.html"), []);
+  assert.deepEqual(ids("<form id=f></form>\n<script>f.addEventListener('submit', go)</script>", "a.html"), []);
+  assert.deepEqual(ids("<form onSubmit={save}></form>", "a.jsx"), []);
+});
+
+test("slop-scan: an arrow icon is fine, a typed arrow is not", () => {
+  assert.deepEqual(ids('<a href="/docs">Read the docs</a>', "a.html"), []);
+  assert.deepEqual(ids('<button>Next -></button>', "a.html"), ["arrow-label"]);
+});
+
 test("slop-scan: prose is not scanned as code", () => {
   assert.deepEqual(ids("`transition: all` is a tell", "notes.md"), []);
 });
@@ -144,7 +168,7 @@ test("slop-scan: command line exit codes and JSON", () => {
     assert.equal(data[0].check, "glow");
     assert.equal(data[0].file, "bad.css");
     assert.equal(run([]).code, 2);
-    assert.ok(run(["--list"]).out.split("\n").filter(Boolean).length >= 30);
+    assert.ok(run(["--list"]).out.split("\n").filter(Boolean).length >= 34);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Unslop Fix
@@ -17,7 +17,7 @@ Part of unslop-kit by Athul Iyju Jacob. The other skills each fix one kind of pr
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. How far may I go: mechanical fixes only, fixes that keep the design, or a redesign where the page needs it? [fixes that keep the design; propose anything bigger]
 2. What is off limits? [forms, tracking, analytics, and anything the brief lists]
@@ -32,9 +32,11 @@ Run at most three rounds. A round that finds nothing new to fix ends the loop.
 
 Make the work reversible before touching anything. In a git project, commit or stash the current state, or work on a new branch. Without git, copy the files you will change. Say where the checkpoint is.
 
+Then record what the page does: `node <skill folder>/scripts/preserve.mjs snapshot <path>`. It writes `.unslop/preserve.json` with every link, form, field, button, id, event handler, accessible label, heading and script. A visual fix may change every class; it may not lose one of these.
+
 ### 2. See
 
-With `unslop-eyes` installed: `node <eyes skill folder>/scripts/eyes.mjs <url-or-file> --out eyes/before`. Open the marked screenshots and the plain ones. Keep this folder; it is the "before" for the final proof.
+With `unslop-eyes` installed: `node <eyes skill folder>/scripts/eyes.mjs <url-or-file> --out eyes/before --states --stress`. Open the marked screenshots and the plain ones. Keep this folder; it is the "before" for the final proof.
 
 With `unslop-gate` installed: `node <gate skill folder>/scripts/gate.mjs <path>` for the findings a browser cannot see in the page: copy tells, secrets, SEO tags, page weight.
 
@@ -87,9 +89,14 @@ Rerun the eyes into `eyes/after` and the gate on the changed files. Compare each
 
 - New findings that your own fixes caused are fixed in the same round.
 - If a fix made something worse and you cannot repair it, restore that file from the checkpoint and report it.
+- `node <skill folder>/scripts/preserve.mjs check <path>` must pass. Anything it lists as lost is put back in the same round.
 - Findings still open go back to step 3 for the next round.
 
-### 7. Stop
+### 7. Fresh eyes
+
+Before you stop, get a review from something that did not make the change. Follow [references/fresh-eyes.md](references/fresh-eyes.md): a subagent, or a separate step of your own, sees only the after screenshots and the brief and says what it sees. Fix what it raises in one short round, or list it in the report.
+
+### 8. Stop
 
 Stop when the eyes and the gate pass, when a round fixes nothing new, after three rounds, or when what is left needs the owner. Do not loop on a finding you cannot fix; report it.
 
@@ -97,7 +104,8 @@ Stop when the eyes and the gate pass, when a round fixes nothing new, after thre
 
 Lead with the verdict and anything waiting on the owner. Then:
 
-- Before and after: finding counts per width, and where the screenshots and diffs are
+- Before and after: finding counts per width, the gate score before and after, and where the screenshots and diffs are
+- The preserve check result, and the fresh-eyes answer to "what is this and what should I do next"
 - What was fixed, grouped by pile and skill, with the files touched
 - What was left alone and why
 - Decisions needed, each with the options
@@ -123,11 +131,12 @@ Your own output is held to the same rules as the work you reviewed. Check the co
 
 ## Checklist
 
-- [ ] Checkpoint made and its location stated
+- [ ] Checkpoint made and its location stated, preserve snapshot taken
 - [ ] Before screenshots and findings saved
 - [ ] Findings sorted into mechanical, owned, decisions and left alone
 - [ ] autofix reviewed in dry run before `--write`
 - [ ] Owned fixes done in order, causes fixed at the source
 - [ ] After screenshots taken at the same widths, diffs opened
+- [ ] preserve check passes, fresh-eyes review done
 - [ ] No more than three rounds, nothing looped on
 - [ ] Report gives verdict, proof, what was left, decisions and how to undo

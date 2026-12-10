@@ -23,6 +23,7 @@ When the brand or the user chose something on purpose, add `unslop:allow` on tha
 | `blur-blob` | Warns | Large blurred shape used as decoration | Remove it, or replace it with one real image |
 | `transition-all` | Blocks | Transition on every property | Name the properties: color, background-color, border-color, opacity, transform |
 | `ease-in` | Warns | ease-in on a transition, which starts slowly | Use an ease-out curve so the interface responds at once |
+| `linear-easing` | Warns | linear timing on a transition, which feels mechanical | Use an ease-out curve on transitions. Keep linear for spinners, marquees and progress bars |
 | `slow-transition` | Warns | Transition longer than half a second | Keep feedback near 150ms and larger changes under 300ms |
 | `hover-jump` | Blocks | Element grows or jumps on hover | Change color or surface on hover. Keep movement for presses, and small |
 | `endless-motion` | Warns | Animation that never stops | Remove looping motion from anything that is not live or loading |
@@ -33,6 +34,7 @@ When the brand or the user chose something on purpose, add `unslop:allow` on tha
 | `justified` | Warns | Justified text | Align text left. Justified text opens uneven gaps on screens |
 | `arbitrary-value` | Warns | One-off spacing value in a utility class | Use a step from the spacing scale |
 | `div-button` | Blocks | Clickable div or span | Use a <button> for actions and an <a href> for navigation |
+| `arrow-label` | Warns | Arrow typed onto the end of a link or button label | Let the words carry the action. If an arrow earns its place, use an icon from the set with aria-hidden |
 | `placeholder-image` | Blocks | Image from a placeholder service | Use the real image, or leave a sized empty slot until there is one |
 
 Utility-class forms of the same tells are found too, such as `bg-clip-text`, `transition-all`, `hover:scale-105`, `animate-pulse` and `font-black`.
@@ -50,6 +52,8 @@ Utility-class forms of the same tells are found too, such as `bg-clip-text`, `tr
 | `inline-styles` | Warns | More than 10 inline style attributes | Move the styles into classes so they can share values |
 | `important-sprawl` | Warns | More than 10 uses of !important | Fix the selector order instead of forcing the cascade |
 | `no-color-scheme` | Warns | Dark theme with no color-scheme declared | Set color-scheme on the root for each theme, so form controls, scrollbars and the page canvas follow it |
+| `no-press` | Warns | Hover styles but no pressed state | Add an :active style, such as a darker surface or scale(0.97), so a click is felt the moment it lands |
+| `dead-form` | Warns | Form with no action and no submit handler | Give the form an action, or handle its submit event, so pressing Enter or the button does something |
 | `no-reduced-motion` | Warns | Motion with no prefers-reduced-motion rule | Add a rule that turns non-essential motion off for people who ask for less |
 
 Colors written inside custom property definitions are not counted by `color-sprawl`: defining the palette once is the fix, not the problem.

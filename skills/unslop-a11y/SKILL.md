@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Unslop A11y
@@ -15,7 +15,7 @@ Part of unslop-kit by Athul Iyju Jacob. Generated UI looks finished and fails th
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. Which level is the target? [WCAG 2.2 AA]
 2. Which pages and flows are in scope? [the page in front of you and its forms]
@@ -24,7 +24,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only
 
 ## Run it
 
-1. **Render and use it.** Open the page (with `unslop-eyes` installed, its `eyes.mjs` measures rendered contrast, tap targets and focus rings at three widths and marks them on screenshots). Tab through every interactive element without a mouse. Zoom to 200%. Resize to 320px wide. Turn on reduced motion. A screenshot is not enough; the failures here are in behavior.
+1. **Render and use it.** Open the page (with `unslop-eyes` installed, its `eyes.mjs` measures rendered contrast, tap targets and focus rings at four widths and marks them on screenshots, and its `--states` sheet shows every control focused, pressed and disabled). Tab through every interactive element without a mouse. Zoom to 200%. Resize to 320px wide. Turn on reduced motion. A screenshot is not enough; the failures here are in behavior.
 2. **Read the markup.** Landmarks, heading order, buttons versus links, labels, alt text, ARIA.
 3. **Measure contrast.** `node <skill folder>/scripts/contrast.mjs "#8a8a8a" "#ffffff"` prints the ratio and which AA and AAA thresholds pass. Pass several pairs at once as `fg/bg` arguments. With `unslop-pro` installed, its `slop-scan.mjs` finds removed focus outlines, clickable divs and tiny text in the code.
 4. **Report** each failure with the WCAG criterion, where it is, and the fix with exact values.

@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Unslop Gate
@@ -23,7 +23,7 @@ A pass means the scanners found nothing blocking in what they can read. It does 
    | Check | Skill | Blocks on | Warns on |
    |---|---|---|---|
    | design | `unslop-pro` | Gradient text, glows, `transition: all`, hover jumps, removed focus outlines, clickable divs, placeholder images | Every other visual tell |
-   | copy | `unslop-copy` | Em dashes, hype, stock phrases, exclamation marks, greetings, fake proof, false urgency, placeholders | Emoji, Title Case, intensifiers, generic buttons |
+   | copy | `unslop-copy` | Em dashes, hype, stock phrases, exclamation marks, greetings, fake proof, false urgency, placeholders | Emoji, Title Case, intensifiers, generic buttons, middle-dot meta strings |
    | security | `unslop-security` | High findings: secrets, string-built SQL, unescaped output, disabled TLS checks | Medium and low findings |
    | seo | `unslop-seo` | Errors: no title, description, lang, viewport, h1 or alt, JSON-LD that does not parse | Warnings |
    | perf | `unslop-perf` | Nothing | Warnings |
@@ -33,6 +33,8 @@ A pass means the scanners found nothing blocking in what they can read. It does 
 4. **Read the warnings.** Each one is fixed or explained in a line in the report. `--strict` makes warnings fail too; use it for new work.
 5. **Do the manual checks** below that apply.
 6. **Report** the verdict, what was fixed, what warnings remain and why, which manual checks were done and which were not.
+
+Each area also gets a score out of 100, and the run gets their average: a blocking finding costs 15 points, a warning 3. The score is for seeing progress between rounds and for a before and after line in the report. The verdict still comes from the blocking findings, not the score.
 
 Options: `--strict`, `--only design,copy,security,seo,perf`, `--json`, `--max N`. Exit code 0 is a pass, 1 a fail, 2 a wrong call.
 

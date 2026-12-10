@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Unslop Copy
@@ -15,7 +15,7 @@ Part of unslop-kit by Athul Iyju Jacob. Generated copy fails in patterns a reade
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. Who reads this, and what should they do next? [take it from the page's main button]
 2. Which tone, languages and spelling? [plain and direct, in the language and spelling already used]
@@ -68,6 +68,8 @@ If the user has saved writing samples or a voice profile, match it. Their voice 
 - Generic buttons: "Submit", "Click here", "Learn more" everywhere. Say the action: "Book a free class", "Download the brochure".
 - Errors that blame or mystify: "Oops! Something went wrong." Say what happened and what to do.
 - Machine formats shown raw: ISO dates, cron strings, `null`. Translate them.
+- Meta strings joined with middle dots: "Design · Engineering · Dubai". Pick the one or two facts that matter and say them in words, or give each its own labelled place.
+- Arrows typed onto labels: "Read the docs →". The words already say where the link goes.
 
 ## Rewrite rules
 

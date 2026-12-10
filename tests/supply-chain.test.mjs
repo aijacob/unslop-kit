@@ -17,7 +17,7 @@ function scripts(dir, out = []) {
   return out;
 }
 
-const shipped = [...scripts(path.join(root, "skills")), ...scripts(path.join(root, "scripts"))];
+const shipped = [...scripts(path.join(root, "skills")), ...scripts(path.join(root, "scripts")), ...scripts(path.join(root, "hooks"))];
 const rel = (f) => path.relative(root, f).split(path.sep).join("/");
 
 // Scripts allowed to reach the network, load Playwright or run a command, and why.

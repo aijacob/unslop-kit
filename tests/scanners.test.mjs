@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanHtml as seo } from "../skills/unslop-seo/scripts/seo-scan.mjs";
 import { scanHtml as perf } from "../skills/unslop-perf/scripts/perf-scan.mjs";
-import { runGate, CHECKS } from "../skills/unslop-gate/scripts/gate.mjs";
+import { runGate, CHECKS, score } from "../skills/unslop-gate/scripts/gate.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ids = (findings, level) => findings.filter((f) => !level || f.level === level).map((f) => f.check);
@@ -66,6 +66,14 @@ test("gate: the fixed demo passes strictly and the slop demo fails", async () =>
   assert.equal(status.copy, "fail");
   assert.equal(status.seo, "fail");
   assert.ok(before.results.find((r) => r.id === "security").warns >= 3);
+  assert.equal(after.score, 100);
+  assert.ok(before.score < 50, `the slop demo scores ${before.score}`);
+});
+
+test("gate: the score costs 15 per blocking finding and 3 per warning, never below 0", () => {
+  assert.equal(score(0, 0), 100);
+  assert.equal(score(1, 2), 79);
+  assert.equal(score(9, 0), 0);
 });
 
 test("gate: the Elementor template passes strictly", async () => {

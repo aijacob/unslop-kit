@@ -108,6 +108,8 @@ export const CHECKS = [
     decl: (p, v) => (p === "transition" && /^all\b\s*\S/.test(v)) || (p === "transition-property" && v === "all"), line: (l) => /\btransition-all\b/.test(l) },
   { id: "ease-in", level: "warn", what: "ease-in on a transition, which starts slowly", fix: "Use an ease-out curve so the interface responds at once",
     decl: (p, v) => /^transition/.test(p) && /\bease-in\b(?!-)/.test(v) },
+  { id: "linear-easing", level: "warn", what: "linear timing on a transition, which feels mechanical", fix: "Use an ease-out curve on transitions. Keep linear for spinners, marquees and progress bars",
+    decl: (p, v) => /^transition(-timing-function)?$/.test(p) && /(^|[\s,])linear(?!\s*\()\b/.test(v), line: (l) => /\bease-linear\b/.test(l) && /\btransition(-\w+)?\b/.test(l) && !/\banimate-/.test(l) },
   { id: "slow-transition", level: "warn", what: "Transition longer than half a second", fix: "Keep feedback near 150ms and larger changes under 300ms",
     decl: (p, v) => /^transition(-duration)?$/.test(p) && (v.match(/\b[\d.]+m?s\b/g) || []).some((d) => seconds(d) > 0.5) },
   { id: "hover-jump", level: "block", what: "Element grows or jumps on hover", fix: "Change color or surface on hover. Keep movement for presses, and small",
@@ -138,6 +140,8 @@ export const CHECKS = [
     line: (l) => /\b-?(?:m|p|gap|space|inset|top|left|right|bottom)[trblxyse]?-\[-?(\d+)px\]/.test(l) && (l.match(/\b-?(?:m|p|gap|space|inset|top|left|right|bottom)[trblxyse]?-\[-?(\d+)px\]/g) || []).some((u) => Number(/(\d+)px/.exec(u)[1]) % 4 !== 0) },
   { id: "div-button", level: "block", what: "Clickable div or span", fix: "Use a <button> for actions and an <a href> for navigation",
     line: (l) => /<(div|span)\b[^>]*\bon[Cc]lick\s*=/.test(l) && !/\brole\s*=\s*["']?(button|link)/.test(l) },
+  { id: "arrow-label", level: "warn", what: "Arrow typed onto the end of a link or button label", fix: "Let the words carry the action. If an arrow earns its place, use an icon from the set with aria-hidden",
+    line: (l) => /<(a|button)\b[^>]*>[^<]*?\S\s*(\u2192|-&gt;|->|&rarr;)\s*<\/(a|button)>/i.test(l) },
   { id: "placeholder-image", level: "block", what: "Image from a placeholder service", fix: "Use the real image, or leave a sized empty slot until there is one",
     line: (l) => /(via\.placeholder\.com|placehold\.co|placehold\.it|picsum\.photos|placekitten\.com|dummyimage\.com|source\.unsplash\.com|loremflickr\.com)/i.test(l) },
 ];
@@ -153,6 +157,8 @@ export const FILE_CHECKS = [
   { id: "inline-styles", level: "warn", what: "More than 10 inline style attributes", fix: "Move the styles into classes so they can share values" },
   { id: "important-sprawl", level: "warn", what: "More than 10 uses of !important", fix: "Fix the selector order instead of forcing the cascade" },
   { id: "no-color-scheme", level: "warn", what: "Dark theme with no color-scheme declared", fix: "Set color-scheme on the root for each theme, so form controls, scrollbars and the page canvas follow it" },
+  { id: "no-press", level: "warn", what: "Hover styles but no pressed state", fix: "Add an :active style, such as a darker surface or scale(0.97), so a click is felt the moment it lands" },
+  { id: "dead-form", level: "warn", what: "Form with no action and no submit handler", fix: "Give the form an action, or handle its submit event, so pressing Enter or the button does something" },
   { id: "no-reduced-motion", level: "warn", what: "Motion with no prefers-reduced-motion rule", fix: "Add a rule that turns non-essential motion off for people who ask for less" },
 ];
 
@@ -246,6 +252,15 @@ export function scanText(text, file = "page.html", { only = null } = {}) {
   if (important > 10) add(file_["important-sprawl"], 1, `${important} uses`);
   const darkTheme = /prefers-color-scheme\s*:\s*dark|\[data-theme=["']?dark|(?:^|[\s,}])(?:html|:root|body)?\.dark\b[^{}]*\{/m.test(text);
   if (darkTheme && !/(?<!prefers-)color-scheme\s*:|name=["']color-scheme["']/.test(text)) add(file_["no-color-scheme"], 1, "dark theme rules with no color-scheme");
+  const hover = /:hover\b/.test(blocks.map((b) => b.css).join("\n")) || (markup && /\bhover:[a-z]/.test(text));
+  const active = /:active\b/.test(text) || (markup && /\bactive:[a-z]/.test(text));
+  if (hover && !active && /<(button|a)\b|\.btn|button\s*[{,:]/i.test(text)) add(file_["no-press"], 1, "hover styles with no :active or active: state");
+  if (markup) {
+    const scripted = /addEventListener\(\s*["']submit|\bon[Ss]ubmit\s*=|@submit|on:submit|\.submit\s*\(|requestSubmit|\bv-on:submit|\(ngSubmit\)|\bform\.onsubmit/.test(text);
+    for (const m of text.matchAll(/<form\b([^>]*)>/gi)) {
+      if (!/\baction\s*=|\bhx-(post|get|put)|\bon[Ss]ubmit|@submit|on:submit|\(ngSubmit\)|\bmethod\s*=\s*["']?dialog/.test(m[1]) && !scripted) add(file_["dead-form"], lineAt(text, m.index), m[0]);
+    }
+  }
   if (motion && !/prefers-reduced-motion/.test(text)) add(file_["no-reduced-motion"], 1, "transitions or animations with no reduced-motion rule");
 
   return findings.sort((a, b) => (a.level === b.level ? a.line - b.line : a.level === "block" ? -1 : 1));

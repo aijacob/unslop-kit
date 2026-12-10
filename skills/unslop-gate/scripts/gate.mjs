@@ -21,7 +21,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const skills = path.resolve(here, "..", "..");
 
 // Copy tells that only warn: they need a human call more often than the rest.
-const COPY_WARN = new Set(["emoji", "title-case", "intensifier", "generic-button"]);
+const COPY_WARN = new Set(["emoji", "title-case", "intensifier", "generic-button", "dot-meta"]);
 
 export const CHECKS = [
   { id: "design", skill: "unslop-pro", script: "scripts/slop-scan.mjs",
@@ -35,6 +35,10 @@ export const CHECKS = [
   { id: "perf", skill: "unslop-perf", script: "scripts/perf-scan.mjs",
     run: (mod, target) => mod.scan(target).findings.filter((f) => f.level !== "info").map((f) => ({ level: "warn", file: f.file, line: f.line, rule: f.check, message: f.message })) },
 ];
+
+// A score out of 100 for one area: a blocking finding costs 15 points, a warning 3.
+// It is a way to see progress between passes, not a grade of the design.
+export const score = (blocks = 0, warns = 0) => Math.max(0, 100 - blocks * 15 - warns * 3);
 
 export async function runGate(target, { only = null, strict = false, skillsDir = skills } = {}) {
   const results = [];
@@ -50,14 +54,16 @@ export async function runGate(target, { only = null, strict = false, skillsDir =
       const findings = check.run(mod, target);
       const blocks = findings.filter((f) => f.level === "block").length;
       const warns = findings.length - blocks;
-      results.push({ id: check.id, skill: check.skill, status: blocks || (strict && warns) ? "fail" : warns ? "warn" : "pass", blocks, warns, findings });
+      results.push({ id: check.id, skill: check.skill, status: blocks || (strict && warns) ? "fail" : warns ? "warn" : "pass", blocks, warns, score: score(blocks, warns), findings });
     } catch (err) {
       results.push({ id: check.id, skill: check.skill, status: "error", error: err.message, findings: [] });
     }
   }
   const ran = results.filter((r) => r.status !== "not installed");
   const pass = ran.length > 0 && ran.every((r) => r.status === "pass" || r.status === "warn");
-  return { pass, strict, results };
+  const scored = ran.filter((r) => typeof r.score === "number");
+  const overall = scored.length ? Math.round(scored.reduce((a, r) => a + r.score, 0) / scored.length) : null;
+  return { pass, strict, score: overall, results };
 }
 
 // First sentence of a message, cut to fit one terminal line.
@@ -87,7 +93,8 @@ async function main(argv) {
     console.log(`unslop gate: ${target}${strict ? " (strict)" : ""}\n`);
     for (const r of out.results) {
       const counts = r.status === "not installed" ? `install the ${r.skill} skill to run this check` : r.status === "error" ? r.error : `${r.blocks} blocking, ${r.warns} warning${r.warns === 1 ? "" : "s"}`;
-      console.log(`${r.status.toUpperCase().padEnd(14)} ${r.id.padEnd(9)} ${counts}`);
+      const mark = typeof r.score === "number" ? `${String(r.score).padStart(3)}/100  ` : "         ";
+      console.log(`${r.status.toUpperCase().padEnd(14)} ${r.id.padEnd(9)} ${mark}${counts}`);
     }
     for (const r of out.results) {
       if (!r.findings.length) continue;
@@ -97,7 +104,7 @@ async function main(argv) {
       if (sorted.length > max) console.log(`  and ${sorted.length - max} more. Run the ${r.skill} scanner for the full list`);
     }
     const missing = out.results.filter((r) => r.status === "not installed").map((r) => r.id);
-    console.log(`\n${out.pass ? "PASS" : "FAIL"}${missing.length ? `  (not checked: ${missing.join(", ")})` : ""}`);
+    console.log(`\n${out.pass ? "PASS" : "FAIL"}${out.score === null ? "" : `  score ${out.score}/100`}${missing.length ? `  (not checked: ${missing.join(", ")})` : ""}`);
   }
   process.exit(out.pass ? 0 : 1);
 }

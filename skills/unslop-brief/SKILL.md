@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Unslop Brief
@@ -29,6 +29,7 @@ Part of unslop-kit by Athul Iyju Jacob. Generic output comes from missing decisi
 - **Defaults are stated, not hidden.** When the user skips a question, write the default from the question bank and mark it `default`.
 - **The user's current message always wins** over the brief. When they contradict it, follow the message and offer to update the file.
 - **No secrets in the brief.** Never write passwords, API keys, tokens or personal data about customers into it. Record where secrets live ("in Hostinger environment variables"), not their values.
+- **Learned rules.** When the user corrects a choice in a way that should hold next time ("never use cards for this", "our buttons are always sentence case", "stop suggesting a hero image"), any skill adds one line to the Learned rules section: the rule in the user's words, and the date. Do not add rules the user did not state, and do not add one-off fixes for a single screen. When a new rule contradicts an old one, replace the old one and say so.
 - **Updating.** For "update my brief", show the current values for the section in question, ask only about that section, and keep every other line as it is. Add a dated line to the change log at the bottom.
 
 ## What the other skills read
@@ -43,6 +44,7 @@ Part of unslop-kit by Athul Iyju Jacob. Generic output comes from missing decisi
 | Working style | Every skill |
 | Targets | `unslop-a11y`, `unslop-responsive`, `unslop-perf` |
 | Security and data | `unslop-security`, `ui-forms` |
+| Learned rules | Every skill, before any default |
 
 ## Before you hand over
 

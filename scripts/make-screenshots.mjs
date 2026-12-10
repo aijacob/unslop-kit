@@ -204,6 +204,13 @@ try {
     .replaceAll(pathToFileURL(root).href + "/", "").replaceAll(eyesOut, "eyes");
   fs.copyFileSync(path.join(eyesOut, "1440.marked.png"), path.join(out, "eyes-marked.png"));
   console.log("docs/screenshots/eyes-marked.png");
+
+  // 5. Designer eyes: the squint view of both demos, ranked by what pulls the eye, and the control states sheet.
+  const afterEyes = path.join(work, "eyes-after");
+  await runAsync("skills/unslop-eyes/scripts/eyes.mjs", [path.join(root, "examples", "after.html"), "--out", afterEyes, "--widths", "1440", "--states"], process.cwd());
+  await shoot(browser, compare(path.join(eyesOut, "1440.squint.png"), path.join(afterEyes, "1440.squint.png"), ["Before", "bad", "squint view"], ["After", "ok", "squint view"]), "squint.png", { width: 1600 });
+  fs.copyFileSync(path.join(afterEyes, "states.png"), path.join(out, "states.png"));
+  console.log("docs/screenshots/states.png");
   await shoot(browser, terminal("node skills/unslop-eyes/scripts/eyes.mjs examples/before.html --widths 1440", eyesLog), "eyes.png", { width: 1000 });
 
   // 5. The safe mechanical fixes, as a dry run.

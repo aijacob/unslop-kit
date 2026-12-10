@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Unslop Motion
@@ -15,7 +15,7 @@ Part of unslop-kit by Athul Iyju Jacob. Generated motion moves because it can. D
 
 ## Ask first
 
-Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
+Read `.unslop/brief.md` in the project root if it exists and follow it. Its Learned rules section comes before every default here; when the user corrects you in a way that should hold next time, add the rule there. Ask only what it does not answer, in one batch, through a question tool when you have one. If the user said to just do it, or does not answer, use the defaults in brackets, say which you used at the top of your report, and carry on.
 
 1. Should motion be quiet or noticeable for this brand? [quiet]
 2. Is there motion that must stay, such as a brand entrance or a hero video? [keep what explains something or is a named brand element]
@@ -43,7 +43,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Ask only
 
 ## Tune
 
-**Easing.** One curve for most UI, `cubic-bezier(0.22, 1, 0.36, 1)` (a strong ease-out). Something moving from one place on screen to another uses ease-in-out, `cubic-bezier(0.65, 0, 0.35, 1)`. Something leaving can use a quick ease-in only when nothing waits on it.
+**Easing.** Never `linear` on a transition: it starts and stops like a machine. Keep linear for things that really move at a constant speed, like a spinner, a marquee or a progress bar. One curve for most UI, `cubic-bezier(0.22, 1, 0.36, 1)` (a strong ease-out). Something moving from one place on screen to another uses ease-in-out, `cubic-bezier(0.65, 0, 0.35, 1)`. Something leaving can use a quick ease-in only when nothing waits on it.
 
 **Duration follows the weight of the action.**
 

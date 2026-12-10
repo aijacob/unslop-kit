@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { hexToOklch, oklchToHex, palette, contrast, toCss, toTable } from "../skills/ui-color/scripts/palette.mjs";
 import { scale, clamp, lineHeight, toCss as scaleCss } from "../skills/ui-typography/scripts/type-scale.mjs";
 import { fixText, FIXES } from "../skills/unslop-fix/scripts/autofix.mjs";
-import { summarize, toMarkdown, HINTS, rhythm, visibleGaps, RHYTHM } from "../skills/unslop-eyes/scripts/eyes.mjs";
+import { summarize, toMarkdown, HINTS, rhythm, visibleGaps, RHYTHM, hierarchy, edgeDrift, weigh, LOOK } from "../skills/unslop-eyes/scripts/eyes.mjs";
 import { describe } from "../skills/unslop-eyes/scripts/compare.mjs";
 import { HEIGHTS, parseHex, isDark, shadowColor, layers, shadow, edges, tokens, toCss as shadowCss } from "../skills/ui-depth/scripts/shadow.mjs";
 import { scanText as slopScan } from "../skills/unslop-pro/scripts/slop-scan.mjs";
@@ -246,4 +246,75 @@ test("eyes rhythm: a section spaced like the page loses its grouping", () => {
   const tight = { ...inner, children: stackOf([16, 16, 16]).children };
   assert.deepEqual(rhythm([stackOf([64, 96, 64, 128], { inner: tight })]), [], "tight groups inside sections pass");
   assert.ok(RHYTHM.minSections >= 4 && RHYTHM.minSectionGap >= 32);
+});
+
+// ---- Designer eyes: hierarchy and edges ----
+const textItem = (text, pull, y = 40) => ({ kind: "text", text, size: 16, weight: 400, contrast: 12, where: `p.${text}`, rect: { x: 40, y, w: 200, h: 24 }, pull });
+const fold = { vw: 1440, vh: 900 };
+
+test("eyes: a clear lead passes and the ranking comes back in order", () => {
+  const out = hierarchy([textItem("body", 2, 80), textItem("Bookings", 9), textItem("nav", 1.2, 120)], fold);
+  assert.deepEqual(out.ranked.map((r) => r.text), ["Bookings", "body", "nav"]);
+  assert.deepEqual(out.ranked.map((r) => r.rank), [1, 2, 3]);
+  assert.deepEqual(out.findings, []);
+});
+
+test("eyes: two things that pull equally are weak hierarchy", () => {
+  const out = hierarchy([textItem("A", 8, 40), textItem("B", 7.6, 120), textItem("c", 1)], fold);
+  assert.equal(out.findings.length, 1);
+  assert.equal(out.findings[0].id, "weak-hierarchy");
+  assert.match(out.findings[0].message, /^2 things pull/);
+  assert.ok(out.findings[0].rect.h >= 100, "the mark covers both");
+});
+
+test("eyes: nothing that stands out is no focal point, and below the fold does not count", () => {
+  assert.equal(hierarchy([textItem("a", 1), textItem("b", 0.6, 80)], fold).findings[0].id, "no-focal-point");
+  assert.equal(hierarchy([textItem("low", 30, 1200)], fold).findings[0].message, "Nothing above the fold to look at");
+});
+
+test("eyes: an item inside a stronger one is not ranked twice", () => {
+  const button = { kind: "surface", where: "a.button", rect: { x: 40, y: 40, w: 160, h: 40 }, pull: 12 };
+  const label = { ...textItem("Add a class", 11), rect: { x: 56, y: 50, w: 100, h: 20 } };
+  assert.deepEqual(hierarchy([button, label, textItem("title", 4, 200)], fold).ranked.map((r) => r.where), ["a.button", "p.title"]);
+});
+
+test("eyes: without pixels, size, weight and contrast estimate the pull", () => {
+  const big = weigh({ kind: "text", size: 48, weight: 600, contrast: 21, rect: {} }, fold);
+  const body = weigh({ kind: "text", size: 16, weight: 400, contrast: 21, rect: {} }, fold);
+  const gray = weigh({ kind: "text", size: 16, weight: 400, contrast: 3, rect: {} }, fold);
+  assert.ok(big > body * 10 && body > gray);
+  assert.ok(LOOK.leadShare > 0.5 && LOOK.leadShare < 1);
+});
+
+test("eyes: edges a few pixels apart drift, edges on one line or far apart do not", () => {
+  const e = (x, n) => Array.from({ length: n }, (_, i) => ({ x, where: `p.e${x}`, rect: { x, y: i * 40, w: 100, h: 20 } }));
+  const drift = edgeDrift([...e(32, 5), ...e(36, 2)]);
+  assert.equal(drift.length, 1);
+  assert.equal(drift[0].id, "edge-drift");
+  assert.equal(drift[0].where, "p.e36", "the less used edge is the one to move");
+  assert.deepEqual(edgeDrift([...e(32, 5), ...e(48, 3)]), [], "16px is an offset, not a drift");
+  assert.deepEqual(edgeDrift([...e(32, 5), ...e(35, 1)]), [], "one stray element is not a pattern");
+});
+
+// ---- Twelve directions ----
+test("directions: twelve, each readable at AA, none of them a generated default", () => {
+  const dir = path.join(root, "skills", "ui-design-system", "references");
+  const { directions } = JSON.parse(fs.readFileSync(path.join(dir, "directions.json"), "utf8"));
+  const doc = fs.readFileSync(path.join(dir, "directions.md"), "utf8");
+  assert.equal(directions.length, 12);
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  for (const d of directions) {
+    const p = d.palette;
+    assert.ok(contrast(p.ink, p.bg) >= 7 && contrast(p.ink, p.surface) >= 7, `${d.id}: ink`);
+    assert.ok(contrast(p.muted, p.bg) >= 4.5 && contrast(p.muted, p.surface) >= 4.5, `${d.id}: muted`);
+    assert.ok(contrast(p.accent, p.bg) >= 3, `${d.id}: accent against the page`);
+    assert.ok(contrast(p.onAccent, p.accent) >= 4.5, `${d.id}: text on the accent`);
+    assert.ok(!(far(p.bg, "#F4F1EA") < 20 && far(p.accent, "#D97757") < 60), `${d.id}: cream and terracotta`);
+    assert.ok(!(d.scheme === "dark" && far(p.bg, "#0B0B0B") < 20), `${d.id}: near-black page`);
+    assert.ok(!["Inter", "Roboto", "Space Grotesk", "Playfair Display"].includes(d.type.display), `${d.id}: default display face`);
+    for (const key of ["fits", "signature", "avoid", "motion"]) assert.ok(d[key] && !/\u2014/.test(d[key]), `${d.id}: ${key}`);
+    assert.ok(doc.includes(`## ${d.name}`) && doc.includes(p.accent), `${d.id}: directions.md is out of date`);
+  }
+  assert.equal(new Set(directions.map((d) => d.palette.accent)).size, 12, "every accent is different");
 });

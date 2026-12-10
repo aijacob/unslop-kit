@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.0, 10 December 2026
+
+The eyes of a designer, and a kit that checks its own work while it runs.
+
+- **Designer views in `unslop-eyes`.** Every run now saves a squint view (the first screen blurred, with what pulls the eye ranked from the pixels), a grayscale value view and an outline of every box. New measured findings:
+  - `weak-hierarchy` and `no-focal-point`: two things tie for attention above the fold, or nothing stands out at all
+  - `edge-drift`: content edges that miss each other by 1 to 6px
+  - `accent-word` and `eyebrows`: one headline word in another color or style, and a small label above most headings
+  - `menu-origin`: menus and popovers that grow from their center instead of their trigger
+- **`--states`** presses, hovers, focuses and disables every control and saves a contact sheet, with `no-press-feedback` for controls that do not respond to a press.
+- **`--stress`** reruns the layout with long text and huge numbers, right to left, and with empty lists, with `stress-overflow` and `stress-clipped`.
+- Eyes now checks four widths by default: 390, 768, 1024 and 1440px.
+- **Hooks for Claude Code.** As a plugin, the kit scans each edited UI file for blocking design tells, and runs the gate on the session's files before the agent finishes, sending it back at most three times. `UNSLOP_HOOKS=off` turns it off; `hooks/settings-snippet.json` covers other installs.
+- **`preserve.mjs`** in `unslop-fix` snapshots every link, form, field, button, id, handler, label, heading and script before a redesign, and fails if any is lost.
+- **Fresh eyes.** `unslop-fix` and `unslop-pro` end with a review by a subagent that sees only the screenshots and the brief.
+- **Four new design checks in `slop-scan`:** `linear-easing`, `arrow-label`, `no-press` and `dead-form`. `copy-scan` adds `dot-meta` for strings joined with middle dots.
+- **Gate scores.** Each area gets a score out of 100, with an average for the run, in the terminal and in `--json`.
+- **`unslop-pro` modes:** `bolder`, `quieter` and `variants`, with a template that switches between three versions in place.
+- **Twelve original directions** in `ui-design-system`, each from a subject and its materials, each tested for AA contrast and kept away from the usual generated defaults.
+- **Usability pass** in `ui-critique`: ten questions and a 0 to 4 severity scale.
+- **Learned rules.** The brief gains a section for rules the user states while working, and every skill reads it before its own defaults.
+- `unslop-motion` rules out linear easing on transitions. `AGENTS.md` and install notes for Cursor, OpenCode and other agents.
+- The fixed demo gained pressed states on every control, a disabled style for its switch, and buttons that wrap instead of pushing the page sideways when their text grows.
+
 ## 1.1.0, 8 December 2026
 
 - **Spacing rhythm in `unslop-eyes`.** Two new measured findings on the rendered page:

@@ -12,11 +12,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const USAGE = `eyes: see a page as rendered, with measured findings and marked screenshots
 
-  usage: eyes <url-or-file> [--out eyes] [--widths 390,768,1440] [--dark] [--strict]
-                            [--max-marks 30] [--no-focus] [--json]
+  usage: eyes <url-or-file> [--out eyes] [--widths 390,768,1024,1440] [--dark] [--strict]
+                            [--states] [--stress] [--no-designer] [--max-marks 30] [--no-focus] [--json]
 
   --out DIR       folder for screenshots, report.md and report.json (default: eyes)
-  --widths LIST   viewport widths in px (default: 390,768,1440)
+  --widths LIST   viewport widths in px (default: 390,768,1024,1440)
+  --states        press, hover, focus and disable each control and save a contact sheet
+  --stress        rerun the layout with long text, huge numbers, empty lists and right to left
+  --no-designer   skip the squint, value and outline views
   --dark          emulate a dark color scheme
   --strict        slop findings fail the run too, not only broken ones
   --max-marks N   numbered boxes to draw per screenshot (default: 30)
@@ -57,7 +60,72 @@ export const HINTS = {
   "text-colors": "Reduce to three text roles from one neutral ramp, plus the accent",
   "flat-rhythm": "Vary the space between sections by what they mean: more before a new topic, less between related ones",
   "group-spacing": "Make the space inside a section clearly smaller than the space between sections, so groups read as groups",
+  "no-focal-point": "Decide the one thing a visitor should see first and give it clearly more size, weight or contrast than anything near it",
+  "weak-hierarchy": "Two things pull the eye equally. Make one the lead and step the other down in size, weight or color",
+  "accent-word": "Set the whole heading in one color and style. Let the words carry the emphasis",
+  "eyebrows": "Drop the small label above each heading unless it says something the heading does not",
+  "edge-drift": "Line these left edges up on one value from the spacing scale",
+  "stress-overflow": "Let this element wrap or shrink: set min-width: 0 on flex and grid children, and allow long words to break",
+  "stress-clipped": "Text is cut off when it gets longer. Let it wrap, or truncate on purpose with an ellipsis and the full text in a title",
+  "no-press-feedback": "Give the pressed state its own look: a darker surface or scale(0.97) for about 100ms",
+  "menu-origin": "Set transform-origin to the side the menu opens from, so it grows out of its trigger",
 };
+
+// ---- Visual hierarchy ----
+// What pulls the eye first above the fold, scored the way a designer squints at a page:
+// bigger, bolder, higher-contrast text and larger, more colorful areas weigh more.
+export const LOOK = { leadShare: 0.9, minLead: 1.5, top: 5 };
+
+// A designer squints: blur the page and see which shapes still stand out. When eyes has the
+// blurred screenshot, each item's pull is measured from its pixels (contrast with the page,
+// squared so strong contrast counts far more than a large faint area, times the square root
+// of its size). Without pixels it falls back to an estimate from size, weight and contrast.
+export function weigh(item, { vw, vh }) {
+  if (typeof item.pull === "number") return item.pull;
+  if (item.kind === "text") return (item.size / 16) ** 2 * (item.weight / 400) * Math.sqrt(Math.min(21, item.contrast) / 21);
+  const share = (item.rect.w * item.rect.h) / (vw * vh);
+  if (item.kind === "image") return share * 30;
+  return share * 30 * (1 + (2 * (item.chroma || 0)) / 255) * Math.sqrt(Math.min(21, item.contrast || 1) / 21);
+}
+
+export function hierarchy(items, { vw, vh }, rules = LOOK) {
+  const ranked = items
+    .filter((i) => i.rect.y < vh && i.rect.y + i.rect.h > 0 && i.rect.w > 0 && i.rect.h > 0)
+    .map((i) => ({ ...i, score: Math.round(weigh(i, { vw, vh }) * 100) / 100 }))
+    .sort((a, b) => b.score - a.score)
+    .filter((i, n, all) => !all.slice(0, n).some((k) => i.rect.x >= k.rect.x - 2 && i.rect.y >= k.rect.y - 2 && i.rect.x + i.rect.w <= k.rect.x + k.rect.w + 2 && i.rect.y + i.rect.h <= k.rect.y + k.rect.h + 2))
+    .slice(0, rules.top)
+    .map((i, n) => ({ rank: n + 1, ...i }));
+  const findings = [];
+  const [lead, next] = ranked;
+  const name = (i) => (i.kind === "text" ? `"${(i.text || "").slice(0, 32)}"` : i.kind === "image" ? "an image" : "a filled block");
+  if (!lead || lead.score < rules.minLead) {
+    findings.push({ id: "no-focal-point", level: "slop", where: lead ? lead.where : "page", rect: lead ? lead.rect : null,
+      message: lead ? `Nothing above the fold leads. Blurred, the strongest thing is ${name(lead)}, and it barely stands out` : "Nothing above the fold to look at" });
+  } else if (next && next.score >= lead.score * rules.leadShare) {
+    const equal = ranked.filter((i) => i.score >= lead.score * rules.leadShare);
+    findings.push({ id: "weak-hierarchy", level: "slop", where: lead.where,
+      rect: { x: Math.min(...equal.map((i) => i.rect.x)), y: Math.min(...equal.map((i) => i.rect.y)), w: Math.max(...equal.map((i) => i.rect.x + i.rect.w)) - Math.min(...equal.map((i) => i.rect.x)), h: Math.max(...equal.map((i) => i.rect.y + i.rect.h)) - Math.min(...equal.map((i) => i.rect.y)) },
+      message: `${equal.length} things pull the eye about equally above the fold: ${equal.slice(0, 3).map(name).join(", ")}` });
+  }
+  return { ranked, findings };
+}
+
+// Left edges that almost line up: off by 1 to 6px, each used at least twice.
+export function edgeDrift(edges, { near = 6, minUses = 2 } = {}) {
+  const counts = new Map();
+  for (const e of edges) counts.set(e.x, [...(counts.get(e.x) || []), e]);
+  const used = [...counts].filter(([, list]) => list.length >= minUses).sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < used.length; i++) {
+    const [a, la] = used[i - 1], [b, lb] = used[i];
+    if (b - a >= 1 && b - a <= near) {
+      const odd = la.length <= lb.length ? la : lb;
+      return [{ id: "edge-drift", level: "slop", where: odd[0].where, rect: odd[0].rect,
+        message: `Content edges at ${a}px (${la.length}) and ${b}px (${lb.length}) almost line up, ${b - a}px apart` }];
+    }
+  }
+  return [];
+}
 
 // ---- Spacing rhythm ----
 // The browser side (stacks) measures blocks stacked on top of each other. This side decides,
@@ -157,8 +225,245 @@ function stacks() {
 }
 /* c8 ignore stop */
 
-// Runs inside the page. Must stay self-contained: it is serialized and sent to the browser.
+// Runs inside the page. Gathers what a designer weighs by eye: what pulls attention,
+// where content edges sit, and two type habits of generated pages.
 /* c8 ignore start */
+function designerLook({ vw }) {
+  const findings = [];
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 1;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  const parse = (value) => {
+    if (!value || value === "none" || value === "transparent") return null;
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = "rgba(0,0,0,0)"; cx.fillStyle = value; cx.fillRect(0, 0, 1, 1);
+    const d = cx.getImageData(0, 0, 1, 1).data;
+    return d[3] ? [d[0], d[1], d[2], d[3] / 255] : null;
+  };
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  const behind = (el) => {
+    for (let n = el.parentElement; n && n.nodeType === 1; n = n.parentElement) {
+      const c = parse(getComputedStyle(n).backgroundColor);
+      if (c && c[3] > 0.5) return c;
+    }
+    return parse(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1];
+  };
+  const chroma = (c) => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
+  const shown = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width >= 1 && r.height >= 1 && s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0.05; };
+  const pathOf = (el) => {
+    const parts = [];
+    for (let n = el; n && n.nodeType === 1 && parts.length < 3; n = n.parentElement) {
+      let part = n.tagName.toLowerCase();
+      if (n.id) { parts.unshift(`${part}#${n.id}`); break; }
+      const cls = typeof n.className === "string" ? n.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".") : "";
+      parts.unshift(cls ? `${part}.${cls}` : part);
+    }
+    return parts.join(" > ");
+  };
+  const rectOf = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) }; };
+  const items = [], edges = [];
+  for (const el of [...document.body.querySelectorAll("*")].slice(0, 6000)) {
+    if (el.closest("script, style, noscript, template, #__eyes_marks") || !shown(el)) continue;
+    const s = getComputedStyle(el);
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(" ").replace(/\s+/g, " ").trim();
+    if (own.length > 1) {
+      const fg = parse(s.color);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const tr = range.getBoundingClientRect();
+      const trect = tr.width ? { x: Math.round(tr.left + scrollX), y: Math.round(tr.top + scrollY), w: Math.round(tr.width), h: Math.round(tr.height) } : rectOf(el);
+      if (fg) items.push({ kind: "text", text: own, where: pathOf(el), rect: trect, size: Math.round(parseFloat(s.fontSize)), weight: Number(s.fontWeight) || 400, contrast: Math.round(ratio(fg, behind(el)) * 100) / 100 });
+    }
+    const r = el.getBoundingClientRect();
+    if (el.matches("img, svg, video, canvas, picture") && r.width * r.height > 4000 && !el.closest("svg svg")) items.push({ kind: "image", where: pathOf(el), rect: rectOf(el) });
+    else if (/gradient|url\(/.test(s.backgroundImage) && r.width * r.height > 20000) items.push({ kind: "image", where: pathOf(el), rect: rectOf(el) });
+    else {
+      const bg = parse(s.backgroundColor);
+      if (bg && bg[3] > 0.9 && r.width * r.height > 2000 && r.width < vw * 0.95) {
+        const back = behind(el);
+        const c = ratio(bg, back);
+        if (c > 1.6) items.push({ kind: "surface", where: pathOf(el), rect: rectOf(el), chroma: chroma(bg), contrast: Math.round(c * 100) / 100 });
+      }
+    }
+    if (el.matches("h1, h2, h3, h4, p, ul, ol, form, table, img, figure, blockquote, label") && r.width < vw - 2 && r.left > 2 && r.left < vw / 2) {
+      const pad = parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth) || 0;
+      edges.push({ x: Math.round(r.left + scrollX + (el.matches("ul, ol") ? 0 : pad)), where: pathOf(el), rect: rectOf(el) });
+    }
+  }
+
+  // A heading with one word in another color, style or face.
+  const heads = [...document.querySelectorAll("h1, h2")].filter(shown);
+  for (const h of heads) {
+    const hs = getComputedStyle(h);
+    const total = h.textContent.trim().length;
+    for (const child of h.querySelectorAll("span, em, i, strong, b, mark, u")) {
+      const cs = getComputedStyle(child);
+      const len = child.textContent.trim().length;
+      if (!len || len > total * 0.6 || child.closest("a") || child.getAttribute("aria-hidden") === "true") continue;
+      const differs = cs.color !== hs.color || cs.fontStyle !== hs.fontStyle || cs.fontFamily !== hs.fontFamily || /text/.test(cs.webkitBackgroundClip || cs.backgroundClip || "") || (cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== hs.backgroundColor);
+      if (differs) { findings.push({ id: "accent-word", level: "slop", message: `"${child.textContent.trim().slice(0, 30)}" is set apart from the rest of the heading`, where: pathOf(child), rect: rectOf(child) }); break; }
+    }
+  }
+  // A small label sitting just above most headings.
+  const titled = [...document.querySelectorAll("h1, h2, h3")].filter(shown);
+  const brows = titled.filter((h) => {
+    let prev = h.previousElementSibling;
+    while (prev && !shown(prev)) prev = prev.previousElementSibling;
+    if (!prev || prev.children.length > 1) return false;
+    const text = prev.textContent.trim();
+    const ps = parseFloat(getComputedStyle(prev).fontSize), hsz = parseFloat(getComputedStyle(h).fontSize);
+    const gap = h.getBoundingClientRect().top - prev.getBoundingClientRect().bottom;
+    return text.length > 0 && text.length <= 40 && ps <= 14 && ps <= hsz * 0.6 && gap < 24 && prev.getBoundingClientRect().height < 40;
+  });
+  if (titled.length >= 3 && brows.length / titled.length >= 0.6) findings.push({ id: "eyebrows", level: "slop", message: `${brows.length} of ${titled.length} headings have a small label sitting above them`, where: pathOf(brows[0]), rect: rectOf(brows[0]) });
+
+  // Popups that grow from their center instead of from their trigger.
+  for (const m of document.querySelectorAll("[role=menu], [role=listbox], [popover], .dropdown-menu, .menu, .popover, [data-radix-popper-content-wrapper] > *")) {
+    if (m.closest("dialog, [role=dialog]")) continue;
+    const ms = getComputedStyle(m);
+    const moves = /transform|scale|all/.test(ms.transitionProperty) && ms.transitionDuration.split(",").some((d) => parseFloat(d) > 0) || ms.animationName !== "none";
+    const [ox, oy] = ms.transformOrigin.split(" ").map(parseFloat);
+    const r = m.getBoundingClientRect();
+    const centered = r.width > 0 ? Math.abs(ox - r.width / 2) < 2 && Math.abs(oy - r.height / 2) < 2 : /50%/.test(ms.transformOrigin);
+    if (moves && centered) findings.push({ id: "menu-origin", level: "slop", message: "This popup scales from its center, so it does not appear to come from what opened it", where: pathOf(m), rect: r.width ? rectOf(m) : null });
+  }
+  return { items, edges, findings };
+}
+
+// Runs inside the page. Measures how much each item still stands out in the blurred screenshot.
+async function pullOf({ src, items }) {
+  const img = new Image();
+  await new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; img.src = src; });
+  const c = document.createElement("canvas");
+  c.width = img.width; c.height = img.height;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(img, 0, 0);
+  const data = g.getImageData(0, 0, c.width, c.height).data;
+  const at = (x, y) => { const i = (y * c.width + x) * 4; return [data[i], data[i + 1], data[i + 2]]; };
+  // The page color is the most common color, sampled on a coarse grid.
+  const tally = new Map();
+  for (let y = 0; y < c.height; y += 8) for (let x = 0; x < c.width; x += 8) {
+    const k = at(x, y).map((v) => v >> 3).join(",");
+    tally.set(k, (tally.get(k) || 0) + 1);
+  }
+  const bg = [...tally].sort((a, b) => b[1] - a[1])[0][0].split(",").map((v) => Number(v) * 8 + 4);
+  return items.map((it) => {
+    const x0 = Math.max(0, it.rect.x - scrollX), y0 = Math.max(0, it.rect.y - scrollY);
+    const x1 = Math.min(c.width, it.rect.x - scrollX + it.rect.w), y1 = Math.min(c.height, it.rect.y - scrollY + it.rect.h);
+    if (x1 <= x0 || y1 <= y0) return 0;
+    const step = Math.max(1, Math.round(Math.sqrt(((x1 - x0) * (y1 - y0)) / 4000)));
+    let sum = 0, n = 0;
+    for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step) {
+      const p = at(x, y);
+      const d = Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]) / 441.7;
+      sum += d * d; n++;
+    }
+    return Math.round((sum / n) * Math.sqrt((x1 - x0) * (y1 - y0)) * 100) / 100;
+  });
+}
+
+// Runs inside the page. Lengthens text and numbers the way real content does, then measures.
+function stressText() {
+  const long = " Konfigurationsübersicht Internationalisation";
+  for (const el of document.body.querySelectorAll("h1, h2, h3, h4, button, a, label, th, td, dt, dd, li, figcaption, [class*=badge], [class*=tag], [class*=chip]")) {
+    for (const n of [...el.childNodes].filter((x) => x.nodeType === 3 && x.nodeValue.trim())) {
+      n.nodeValue = /\d/.test(n.nodeValue) ? n.nodeValue.replace(/\d[\d,.]*/g, "1,234,567,890.55") : n.nodeValue.trimEnd() + long;
+    }
+  }
+}
+function stressEmpty() {
+  for (const list of document.body.querySelectorAll("ul, ol, tbody")) if (!list.closest("nav, header, footer")) list.replaceChildren();
+}
+function stressMeasure({ vw, label, base }) {
+  const out = [];
+  const pathOf = (el) => {
+    const parts = [];
+    for (let n = el; n && n.nodeType === 1 && parts.length < 3; n = n.parentElement) {
+      let part = n.tagName.toLowerCase();
+      if (n.id) { parts.unshift(`${part}#${n.id}`); break; }
+      const cls = typeof n.className === "string" ? n.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".") : "";
+      parts.unshift(cls ? `${part}.${cls}` : part);
+    }
+    return parts.join(" > ");
+  };
+  if (base <= vw + 1 && document.documentElement.scrollWidth > vw + 1) out.push({ id: "stress-overflow", level: "broken", where: "page", rect: null, message: `With ${label}, the page is ${document.documentElement.scrollWidth}px wide in a ${vw}px viewport` });
+  let clipped = 0;
+  for (const el of document.body.querySelectorAll("*")) {
+    const s = getComputedStyle(el);
+    if (!/(hidden|clip)/.test(s.overflowX) || s.textOverflow === "ellipsis" || el.scrollWidth <= el.clientWidth + 1 || el.clientWidth < 20) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue;
+    if (++clipped <= 4) out.push({ id: "stress-clipped", level: "slop", where: pathOf(el), rect: null, message: `With ${label}, text is cut off ${el.scrollWidth - el.clientWidth}px short and nothing says so` });
+  }
+  for (const el of document.body.querySelectorAll("*")) {
+    const r = el.getBoundingClientRect();
+    if (out.filter((f) => f.id === "stress-overflow").length >= 5) break;
+    if (r.right > vw + 1 && r.width < vw * 3 && getComputedStyle(el).position !== "fixed" && el.children.length === 0) {
+      let inside = false;
+      for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) if (/(hidden|clip|auto|scroll)/.test(getComputedStyle(p).overflowX)) { inside = true; break; }
+      if (!inside && base <= vw + 1) out.push({ id: "stress-overflow", level: "broken", where: pathOf(el), rect: null, message: `With ${label}, this runs ${Math.round(r.right - vw)}px past the right edge` });
+    }
+  }
+  return out;
+}
+
+// Runs inside the page. Snapshot of what a pressed state can change.
+// Transitions are paused while reading, so the values are where the state ends, not halfway there.
+function styleOf(sel) {
+  const el = document.querySelector(sel);
+  if (!el) return null;
+  const was = el.style.transition;
+  el.style.transition = "none";
+  const s = getComputedStyle(el);
+  const out = [s.backgroundColor, s.color, s.borderColor, s.boxShadow, s.transform, s.scale, s.translate, s.opacity, s.filter, s.outline, s.textDecorationLine, s.backgroundImage].join("|");
+  el.style.transition = was;
+  return out;
+}
+function pickControls(max) {
+  const out = [];
+  const seen = new Set();
+  for (const el of document.body.querySelectorAll("button, a[href], [role=button], input[type=submit], input[type=button], input:not([type=hidden]), select, textarea")) {
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (r.width < 16 || r.height < 16 || s.visibility === "hidden" || r.top + scrollY < 0) continue;
+    const inline = el.matches("a") && el.closest("p, li") && s.display.startsWith("inline");
+    if (inline) continue;
+    const key = `${el.tagName}.${el.className}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    el.setAttribute("data-eyes-state", String(out.length));
+    const parts = [];
+    for (let n = el; n && n.nodeType === 1 && parts.length < 3; n = n.parentElement) {
+      let part = n.tagName.toLowerCase();
+      if (n.id) { parts.unshift(`${part}#${n.id}`); break; }
+      const cls = typeof n.className === "string" ? n.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".") : "";
+      parts.unshift(cls ? `${part}.${cls}` : part);
+    }
+    out.push({ sel: `[data-eyes-state="${out.length}"]`, where: parts.join(" > "), label: (el.getAttribute("aria-label") || el.textContent || el.getAttribute("placeholder") || el.tagName).trim().slice(0, 28), field: el.matches("input, select, textarea"), canDisable: el.matches("button, input, select, textarea") });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+function contactSheet(rows) {
+  document.body.innerHTML = "";
+  document.body.style.cssText = "margin:0;padding:24px;background:#f4f4f2;font:13px/1.4 system-ui,sans-serif;color:#222";
+  const grid = document.createElement("div");
+  grid.style.cssText = "display:grid;grid-template-columns:180px repeat(5, minmax(0, 1fr));gap:12px 16px;align-items:center";
+  for (const head of ["", "Default", "Hover", "Focus", "Pressed", "Disabled"]) {
+    const h = document.createElement("div"); h.textContent = head; h.style.cssText = "font-weight:600"; grid.append(h);
+  }
+  for (const row of rows) {
+    const name = document.createElement("div"); name.textContent = row.label + (row.flag ? `  (${row.flag})` : ""); name.style.color = row.flag ? "#b3261e" : "#222"; grid.append(name);
+    for (const shot of row.shots) {
+      const cell = document.createElement("div");
+      cell.style.cssText = "background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px;min-height:40px;display:flex;align-items:center;justify-content:center";
+      if (shot) { const img = document.createElement("img"); img.src = shot; img.style.cssText = "max-width:100%;max-height:120px"; cell.append(img); }
+      else { cell.textContent = "n/a"; cell.style.color = "#999"; }
+      grid.append(cell);
+    }
+  }
+  document.body.append(grid);
+}
+
+// Runs inside the page. Must stay self-contained: it is serialized and sent to the browser.
 function audit({ vw, perKind }) {
   const findings = [];
   const counts = {};
@@ -469,14 +774,23 @@ export function toMarkdown(report) {
   lines.push("Open the screenshots with your image viewer or image-reading tool. Each `.marked.png` shows the page with a numbered box on every finding below; red is broken, amber is slop, blue is a note.", "");
   for (const v of report.viewports) {
     lines.push(`## ${v.width}px wide: ${v.pass ? "pass" : "fail"} (${v.broken} broken, ${v.slop} slop, ${v.notes} ${v.notes === 1 ? "note" : "notes"})`, "");
-    lines.push(`- As rendered: \`${v.screenshot}\``, `- With marks: \`${v.marked}\``, "");
+    lines.push(`- As rendered: \`${v.screenshot}\``, `- With marks: \`${v.marked}\``);
+    for (const [label, file] of Object.entries(v.views || {})) lines.push(`- ${label}: \`${file}\``);
+    lines.push("");
+    if (v.hierarchy && v.hierarchy.length) {
+      lines.push("What pulls the eye first above the fold, strongest first:", "");
+      for (const h of v.hierarchy) lines.push(`${h.rank}. ${h.kind === "text" ? `"${(h.text || "").slice(0, 40).replace(/\|/g, "/")}" at ${h.size}px, weight ${h.weight}` : h.kind === "image" ? "Image" : "Filled block"} (\`${h.where}\`, weight ${h.score})`);
+      lines.push("");
+    }
     if (!v.findings.length) { lines.push("Nothing found at this width.", ""); continue; }
     lines.push("| # | Level | Finding | Where | Fix |", "|---|---|---|---|---|");
     for (const f of v.findings) lines.push(`| ${f.n} | ${f.level} | ${f.message.replace(/\|/g, "/")} | \`${f.where}\` | ${f.fix} |`);
     for (const d of v.dropped) lines.push("", `Plus ${d.more} more \`${d.id}\` findings not listed.`);
     lines.push("", `Measured: ${v.metrics.fontSizes?.length ?? 0} font sizes, ${v.metrics.fontFamilies?.length ?? 0} families, ${v.metrics.textColors ?? 0} text colors, ${v.metrics.radii?.length ?? 0} radii, layout shift ${v.metrics.cls ?? 0}.`, "");
   }
-  lines.push("## What this did not check", "", "Contrast of text over images and gradients, states that need interaction (hover, open menus, form errors), screen reader output, and whether the design is good. Look at the screenshots for those.", "");
+  if (report.states) lines.push("## Control states", "", `Contact sheet: \`${report.states}\`. Each row is one control in its default, hover, focus, pressed and disabled state. A row marked in red changed nothing when pressed.`, "");
+  lines.push("## How to look like a designer", "", "Open the squint view first: it is the page blurred, so only mass and contrast are left. The numbered boxes rank what pulls the eye. If number 1 is not the thing a visitor should see first, the hierarchy is wrong, whatever the code says. The value view drops color, so a layout that only works in color shows up flat. The outline view draws every box, so uneven edges and stray wrappers show up.", "");
+  lines.push("## What this did not check", "", "Contrast of text over images and gradients, open menus and form errors, screen reader output, and whether the design suits the brand. Look at the screenshots for those.", "");
   return lines.join("\n");
 }
 
@@ -507,10 +821,13 @@ async function main(argv) {
     process.exit(2);
   }
   const out = path.resolve(opt("--out", "eyes"));
-  const widths = opt("--widths", "390,768,1440").split(",").map(Number).filter((n) => n >= 240 && n <= 3840);
+  const widths = opt("--widths", "390,768,1024,1440").split(",").map(Number).filter((n) => n >= 240 && n <= 3840);
   const maxMarks = Number(opt("--max-marks", "30")) || 30;
   const scheme = argv.includes("--dark") ? "dark" : "light";
   const strict = argv.includes("--strict");
+  const designer = !argv.includes("--no-designer");
+  const wantStates = argv.includes("--states");
+  const wantStress = argv.includes("--stress");
   if (!widths.length) {
     console.error("eyes: --widths needs numbers between 240 and 3840");
     process.exit(2);
@@ -520,7 +837,7 @@ async function main(argv) {
   const chrome = [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((p) => p && fs.existsSync(p));
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
-  const report = { target: url, scheme, strict, viewports: [] };
+  const report = { target: url, scheme, strict, viewports: [], states: null };
   try {
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: width < 768 ? 844 : 900 }, colorScheme: scheme, deviceScaleFactor: 1 });
@@ -544,6 +861,44 @@ async function main(argv) {
 
       const raw = await page.evaluate(audit, { vw: width, perKind: 8 });
       raw.findings.push(...rhythm(await page.evaluate(stacks)));
+      const vh = width < 768 ? 844 : 900;
+      const look = await page.evaluate(designerLook, { vw: width });
+      const BLUR = "body > *:not(#__eyes_rank) { filter: blur(7px) !important; }";
+      await page.evaluate((css) => { window.scrollTo(0, 0); const st = document.createElement("style"); st.id = "__eyes_view"; st.textContent = css; document.head.append(st); }, BLUR);
+      const blurred = await page.screenshot();
+      await page.evaluate(() => document.getElementById("__eyes_view")?.remove());
+      const fold = look.items.filter((i) => i.rect.y < vh && i.rect.y + i.rect.h > 0);
+      const pulls = await page.evaluate(pullOf, { src: `data:image/png;base64,${blurred.toString("base64")}`, items: fold }).catch(() => null);
+      if (pulls) fold.forEach((i, n) => { i.pull = pulls[n]; });
+      const ranked = hierarchy(fold, { vw: width, vh });
+      raw.findings.push(...look.findings, ...ranked.findings, ...edgeDrift(look.edges));
+      const views = {};
+      if (designer) {
+        const shoot = async (name, css, marks) => {
+          await page.evaluate(({ css, marks }) => {
+            const st = document.createElement("style"); st.id = "__eyes_view"; st.textContent = css; document.head.append(st);
+            if (marks) {
+              const layer = document.createElement("div"); layer.id = "__eyes_rank";
+              layer.style.cssText = "position:absolute;left:0;top:0;z-index:2147483647;pointer-events:none;font:700 14px/1 system-ui,sans-serif";
+              for (const m of marks) {
+                const b = document.createElement("div");
+                b.style.cssText = `position:absolute;left:${m.rect.x - 3}px;top:${m.rect.y - 3}px;width:${m.rect.w + 6}px;height:${m.rect.h + 6}px;border:3px solid #6d28d9;border-radius:4px;box-sizing:border-box`;
+                const t = document.createElement("div"); t.textContent = String(m.rank);
+                t.style.cssText = `position:absolute;left:${Math.max(0, m.rect.x - 3)}px;top:${Math.max(0, m.rect.y - 26)}px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:#6d28d9;color:#fff;border-radius:11px`;
+                layer.append(b, t);
+              }
+              document.documentElement.append(layer);
+            }
+          }, { css, marks });
+          const file = path.join(out, `${width}.${name}.png`);
+          await page.screenshot({ path: file, fullPage: name === "outline" });
+          await page.evaluate(() => { document.getElementById("__eyes_view")?.remove(); document.getElementById("__eyes_rank")?.remove(); });
+          return file;
+        };
+        views["Squint, ranked by pull"] = await shoot("squint", BLUR, ranked.ranked);
+        views["Value, no color"] = await shoot("value", "html { filter: grayscale(1) contrast(1.05) !important; }");
+        views["Outline of every box"] = await shoot("outline", "* { outline: 1px solid rgb(214 40 80 / 0.55) !important; outline-offset: -1px !important; }");
+      }
       for (const p of [...new Set(problems)].slice(0, 8)) raw.findings.push({ id: "page-error", level: "broken", message: p, where: "page", rect: null });
 
       if (!argv.includes("--no-focus") && width === Math.max(...widths)) {
@@ -560,7 +915,90 @@ async function main(argv) {
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
       }
 
+      if (wantStates && width === Math.max(...widths)) {
+        const controls = await page.evaluate(pickControls, 10);
+        const rows = [];
+        for (const c of controls) {
+          const loc = page.locator(c.sel).first();
+          const clip = async () => {
+            const box = await loc.boundingBox();
+            if (!box) return null;
+            const pad = 8;
+            const buf = await page.screenshot({ clip: { x: Math.max(0, box.x - pad), y: Math.max(0, box.y - pad), width: box.width + pad * 2, height: box.height + pad * 2 } }).catch(() => null);
+            return buf ? `data:image/png;base64,${buf.toString("base64")}` : null;
+          };
+          await loc.scrollIntoViewIfNeeded().catch(() => {});
+          await page.mouse.move(0, 0);
+          const shots = [await clip()];
+          await loc.hover().catch(() => {});
+          await page.waitForTimeout(250);
+          shots.push(await clip());
+          const hovered = await page.evaluate(styleOf, c.sel);
+          const box = await loc.boundingBox();
+          let flag = "";
+          if (box && !c.field) {
+            await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+            await page.mouse.down();
+            await page.waitForTimeout(220);
+            const pressedShot = await clip();
+            const pressed = await page.evaluate(styleOf, c.sel);
+            await page.mouse.move(0, 0);
+            await page.mouse.up();
+            if (pressed === hovered) {
+              flag = "no pressed state";
+              raw.findings.push({ id: "no-press-feedback", level: "slop", message: `"${c.label}" looks the same pressed as hovered`, where: c.where, rect: null });
+            }
+            await page.keyboard.press("Tab").catch(() => {});
+            await loc.focus().catch(() => {});
+            await page.waitForTimeout(150);
+            shots.push(await clip(), pressedShot);
+            await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+          } else {
+            await page.keyboard.press("Tab").catch(() => {});
+            await loc.focus().catch(() => {});
+            await page.waitForTimeout(150);
+            shots.push(await clip(), null);
+            await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+          }
+          if (c.canDisable) {
+            await page.evaluate((sel) => { const el = document.querySelector(sel); el.__eyesWas = el.disabled; el.disabled = true; }, c.sel);
+            shots.push(await clip());
+            await page.evaluate((sel) => { const el = document.querySelector(sel); el.disabled = el.__eyesWas; }, c.sel);
+          } else shots.push(null);
+          rows.push({ label: c.label, flag, shots });
+        }
+        const sheet = await browser.newPage({ viewport: { width: 1200, height: 400 }, deviceScaleFactor: 1 });
+        await sheet.setContent("<!doctype html><html><body></body></html>");
+        await sheet.evaluate(contactSheet, rows);
+        report.states = path.join(out, "states.png");
+        await sheet.screenshot({ path: report.states, fullPage: true });
+        await sheet.close();
+        await page.reload({ waitUntil: "load" }).catch(() => {});
+        await page.waitForTimeout(300);
+      }
+
+      if (wantStress) {
+        const passes = [
+          ["long", "longer text and huge numbers", async () => page.evaluate(stressText)],
+          ["rtl", "right to left text", async () => page.evaluate(() => { document.documentElement.dir = "rtl"; })],
+          ["empty", "empty lists and tables", async () => page.evaluate(stressEmpty)],
+        ];
+        for (const [name, label, apply] of passes) {
+          await page.reload({ waitUntil: "load" }).catch(() => {});
+          await page.waitForTimeout(250);
+          await apply();
+          await page.waitForTimeout(150);
+          if (name !== "empty") raw.findings.push(...(await page.evaluate(stressMeasure, { vw: width, label, base: raw.metrics.pageWidth || width })));
+          views[`Stress, ${label}`] = path.join(out, `${width}.stress-${name}.png`);
+          await page.screenshot({ path: views[`Stress, ${label}`], fullPage: true });
+        }
+        await page.reload({ waitUntil: "load" }).catch(() => {});
+        await page.waitForTimeout(300);
+      }
+
       const summary = summarize(width, raw, { strict });
+      summary.hierarchy = ranked.ranked.map(({ rank, kind, text, size, weight, where, score, rect }) => ({ rank, kind, text, size, weight, where, score, rect }));
+      summary.views = views;
       const marks = summary.findings.filter((f) => f.rect && f.rect.w > 0 && f.rect.h > 0).slice(0, maxMarks);
       await page.evaluate(drawMarks, marks);
       await page.screenshot({ path: marked, fullPage: true });
