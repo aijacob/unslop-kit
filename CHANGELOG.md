@@ -22,7 +22,7 @@ The eyes of a designer, and a kit that checks its own work while it runs.
 - **Usability pass** in `ui-critique`: ten questions and a 0 to 4 severity scale.
 - **Learned rules.** The brief gains a section for rules the user states while working, and every skill reads it before its own defaults.
 - `unslop-motion` rules out linear easing on transitions. `AGENTS.md` and install notes for Cursor, OpenCode and other agents.
-- **The fixed demo, redesigned.** The first version passed every check and still looked like a template. It keeps the original layout, a left panel and the work beside it, so the before and after stay the same dashboard. It now leads with the sentence the owner needs ("Two classes are full and 8 people are waiting") and the action that answers it, uses a blue-and-white stoneware palette with cobalt as the only accent, draws each seat as a pot and the kiln in section with its shelves, and passes strict eyes with `--states` and `--stress` in both themes.
+- **The fixed demo, redesigned.** The first version passed every check and still looked like a template, and a bolder second attempt with a hero headline, a serif and stat cards looked more generated, not less. The final one reads as working software: the same left panel as before, a plain header with the two actions, a real table of classes with a seat meter and the waiting list inline, the month's figures over a bar chart marked with last year's numbers, and the kiln drawn in section. It passes strict eyes with `--states` and `--stress` in both themes.
 - `flat-rhythm` no longer judges lists: items in a list are peers, so even spacing between them is right.
 
 ## 1.1.0, 8 December 2026

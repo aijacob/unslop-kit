@@ -17,16 +17,16 @@ The kit opens your page in a real browser and looks at it the way a designer doe
 
 By [Athul Iyju Jacob](https://athuliyjujacob.com/) ([@aijacob](https://github.com/aijacob)).
 
-![The same dashboard before and after: a purple, glowing, emoji-covered screen that fails the gate, and a blue-and-white one that leads with the two full classes and draws the kiln, which passes](docs/screenshots/before-after.png)
+![The same dashboard before and after: a purple, glowing, emoji-covered screen that fails the gate, and a quiet working dashboard with a real table of classes, a bar chart against last year and the kiln drawn in section, which passes](docs/screenshots/before-after.png)
 
 <sub>A fictional pottery studio dashboard, built for this README. Both pages are in [examples](examples), and every image here is made by [scripts/make-screenshots.mjs](scripts/make-screenshots.mjs) from real output of the scripts in this repository.</sub>
 
 ## Light and dark, lit from one side
 
-The fixed demo is one page with two themes. The dark one is not the light one inverted: the page is the darkest surface, raised sheets get lighter, the accent gets paler, and depth comes from a lit top edge before any shadow. Every shadow, edge and recess in both themes comes from one light above the screen, printed by `ui-depth`'s generator from the two background colors.
+The fixed demo is one page with two themes. The dark one is not the light one inverted: the side panel is the darkest surface, the work area sits one step lighter, the accent gets paler, and the bars in the chart step back so the current week still leads. Every shadow, edge and recess in both themes comes from one light above the screen, printed by `ui-depth`'s generator from the two background colors.
 
 ```sh
-npm run shadow -- "#eef1f5" --dark "#0e1320"
+npm run shadow -- "#ffffff" --dark "#141816"
 ```
 
 ![The fixed demo in its light and dark themes, side by side](docs/screenshots/light-dark.png)
@@ -243,9 +243,9 @@ All scripts need Node.js 20 or newer, have no dependencies and make no network r
 | `npm run perf-scan -- <path>` | Static page-speed checks for HTML |
 | `npm run contrast -- "#6b7280/#ffffff"` | WCAG contrast ratio |
 | `npm run extract -- <path>` | Inventory of colors, type, spacing, radii, shadows and motion |
-| `npm run palette -- "#2a45b0"` | Color roles for light and dark themes from one brand color, with a contrast proof |
+| `npm run palette -- "#2f6b57"` | Color roles for light and dark themes from one brand color, with a contrast proof |
 | `npm run type-scale -- --fluid` | A type scale with line heights, tracking and fluid `clamp()` sizes |
-| `npm run shadow -- "#eef1f5" --dark "#0e1320"` | Layered shadows, lit edges and recesses for light and dark themes, tinted from the background |
+| `npm run shadow -- "#ffffff" --dark "#141816"` | Layered shadows, lit edges and recesses for light and dark themes, tinted from the background |
 | `node skills/unslop-responsive/scripts/shots.mjs <url>` | Screenshots at six widths with layout checks. Needs Playwright |
 | `node skills/unslop-pro/scripts/save-page.mjs <url> out.html` | Saves a live page as one HTML file with its styles inlined. Needs Playwright |
 | `npm run package` | Builds `dist/<skill>.skill` and `SHA256SUMS.txt` |

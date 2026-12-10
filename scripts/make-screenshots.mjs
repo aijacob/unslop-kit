@@ -46,8 +46,8 @@ function runAsync(script, args, cwd = root) {
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const FONT = `Seravek, "Gill Sans Nova", "Fira Sans", Ubuntu, "Segoe UI", Calibri, sans-serif`;
 const MONO = `"DejaVu Sans Mono", "Cascadia Mono", Menlo, Consolas, monospace`;
-const PAPER = "#eef1f5", SHEET = "#ffffff", INK = "#151b2b", MUTED = "#5a6378", ACCENT = "#2a45b0", ATTENTION = "#a02334";
-const LIFT = "0 2px 3px rgb(20 27 36 / 0.05), 0 6px 12px rgb(20 27 36 / 0.05), 0 12px 24px -3px rgb(20 27 36 / 0.08)";
+const PAPER = "#f3f5f3", SHEET = "#ffffff", INK = "#1e2320", MUTED = "#5c6660", ACCENT = "#2f6b57", ATTENTION = "#b42318";
+const LIFT = "0 2px 3px rgb(28 28 28 / 0.05), 0 6px 12px rgb(28 28 28 / 0.05), 0 12px 24px -3px rgb(28 28 28 / 0.08)";
 
 function colorize(line) {
   let html = esc(line);
@@ -217,10 +217,10 @@ try {
   await shoot(browser, terminal("node skills/unslop-fix/scripts/autofix.mjs examples/before.html", run("skills/unslop-fix/scripts/autofix.mjs", ["examples/before.html"])), "autofix.png", { width: 1000 });
 
   // 6. A palette from one brand color, with its contrast proof.
-  await shoot(browser, terminal('node skills/ui-color/scripts/palette.mjs "#2a45b0" --tint 0.3 --table', run("skills/ui-color/scripts/palette.mjs", ["#2a45b0", "--tint", "0.3", "--table"])), "palette.png", { width: 1000 });
+  await shoot(browser, terminal('node skills/ui-color/scripts/palette.mjs "#2f6b57" --tint 0.3 --table', run("skills/ui-color/scripts/palette.mjs", ["#2f6b57", "--tint", "0.3", "--table"])), "palette.png", { width: 1000 });
 
   // 6b. Shadows, edges and recesses from one light source, tinted from the page background.
-  await shoot(browser, terminal('node skills/ui-depth/scripts/shadow.mjs "#eef1f5" --levels 3', run("skills/ui-depth/scripts/shadow.mjs", ["#eef1f5", "--levels", "3"]), { width: 1120 }), "shadow.png", { width: 1120 });
+  await shoot(browser, terminal('node skills/ui-depth/scripts/shadow.mjs "#f3f5f3" --levels 3', run("skills/ui-depth/scripts/shadow.mjs", ["#f3f5f3", "--levels", "3"]), { width: 1120 }), "shadow.png", { width: 1120 });
 
   // 7. The preference brief.
   await shoot(browser, brief(fs.readFileSync(path.join(root, "examples", "brief.example.md"), "utf8")), "brief.png", { width: 920 });

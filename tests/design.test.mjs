@@ -201,8 +201,8 @@ test("shadow: the printed CSS is complete and passes the slop scanner", () => {
 
 test("shadow: the demo page uses the generated values", () => {
   const demo = fs.readFileSync(path.join(root, "examples/after.html"), "utf8");
-  for (const [background, level] of [["#eef1f5", 3], ["#0e1320", 3], ["#eef1f5", 1], ["#0e1320", 1]]) assert.ok(demo.includes(shadow(level, background)), `after.html is missing shadow ${level} for ${background}`);
-  for (const background of ["#eef1f5", "#0e1320"]) for (const value of Object.values(edges(background))) assert.ok(demo.includes(value), `after.html is missing ${value}`);
+  for (const background of ["#ffffff", "#141816"]) assert.ok(demo.includes(shadow(1, background)), `after.html is missing shadow 1 for ${background}`);
+  for (const background of ["#ffffff", "#141816"]) for (const value of Object.values(edges(background))) assert.ok(demo.includes(value), `after.html is missing ${value}`);
 });
 
 // Builds stacked blocks: each gap is the margin between blocks, padding sits inside each block.

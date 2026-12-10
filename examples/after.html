@@ -20,219 +20,212 @@
     } catch (e) {}
   </script>
   <style>
-    /* Blue-and-white stoneware: porcelain for the surfaces, cobalt glaze for the one accent,
-       copper red glaze only for a class that is full. Light is the default. */
+    /* Working software for a small studio: white paper for the work, a grey-green panel beside it,
+       and one celadon glaze for the things that matter. Light is the default. */
     :root {
       color-scheme: light;
-      --page: #eef1f5;
-      --sheet: #ffffff;
-      --well: #e3e7ee;
-      --hover: #e6eaf1;
-      --line: rgb(21 27 43 / 0.1);
-      --ink: #151b2b;
-      --ink-2: #3c4559;
-      --muted: #5a6378;
-      --accent: #2a45b0;
-      --accent-hover: #22398f;
-      --accent-soft: rgb(42 69 176 / 0.1);
+      --page: #ffffff;
+      --side: #f3f5f3;
+      --hover: #eaeeeb;
+      --press: #dfe5e1;
+      --line: rgb(30 35 32 / 0.11);
+      --ink: #1e2320;
+      --ink-2: #464f4a;
+      --muted: #5c6660;
+      --accent: #2f6b57;
+      --accent-hover: #275a49;
       --on-accent: #ffffff;
-      --full: #a02334;
-      --empty: rgb(21 27 43 / 0.32);
-      /* One light, above the screen. Raised things catch it on their top edge and drop a soft shadow below.
-         These values come from skills/ui-depth/scripts/shadow.mjs "#eef1f5" --dark "#0e1320". */
-      --lift-small: 0 1px 1px rgb(20 27 36 / 0.05), 0 1px 2px rgb(20 27 36 / 0.05);
-      --lift: 0 2px 3px rgb(20 27 36 / 0.05), 0 6px 12px rgb(20 27 36 / 0.05), 0 12px 24px -3px rgb(20 27 36 / 0.08);
-      --recess: inset 0 1px 2px rgb(20 27 36 / 0.1), inset 0 -1px 0 rgb(255 255 255 / 0.7);
+      --bar: #c3d8cf;
+      --seat-off: #dde3df;
+      --full: #b42318;
+      /* One light, above the screen. Values from skills/ui-depth/scripts/shadow.mjs "#ffffff" --dark "#141816". */
+      --lift-small: 0 1px 1px rgb(28 28 28 / 0.05), 0 1px 2px rgb(28 28 28 / 0.05);
       --edge: inset 0 1px 0 rgb(255 255 255 / 0.9);
-      --button: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(20 27 36 / 0.24);
-      --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style", Cambria, Georgia, serif;
-      --sans: Seravek, "Avenir Next", "Segoe UI Variable Text", "Segoe UI", "Fira Sans", Ubuntu, system-ui, sans-serif;
+      --recess: inset 0 1px 2px rgb(28 28 28 / 0.1), inset 0 -1px 0 rgb(255 255 255 / 0.7);
+      --button: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(28 28 28 / 0.24);
+      --font: "Fira Sans", "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    /* Dark is the kiln at night: deep cobalt surfaces that get lighter as they rise, glazes that lose a little chroma. */
+    /* Dark: the panel is the darkest surface and the work area sits one step lighter. */
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --page: #0e1320;
-        --sheet: #161c2c;
-        --well: #0b0f1a;
-        --hover: #1e2538;
-        --line: rgb(226 232 245 / 0.1);
-        --ink: #e7ebf4;
-        --ink-2: #b9c1d3;
-        --muted: #959eb3;
-        --accent: #9cb1ff;
-        --accent-hover: #b4c4ff;
-        --accent-soft: rgb(156 177 255 / 0.14);
-        --on-accent: #0e1530;
-        --full: #ff9a90;
-        --empty: rgb(226 232 245 / 0.34);
-        --lift-small: 0 1px 1px rgb(4 5 6 / 0.36), 0 1px 2px rgb(4 5 6 / 0.36);
-        --lift: 0 2px 3px rgb(4 5 6 / 0.36), 0 6px 12px rgb(4 5 6 / 0.36), 0 12px 24px -3px rgb(4 5 6 / 0.45);
+        --page: #141816;
+        --side: #0f1211;
+        --hover: #1d2220;
+        --press: #252b28;
+        --line: rgb(228 235 231 / 0.1);
+        --ink: #e4eae6;
+        --ink-2: #b7c0bb;
+        --muted: #96a19b;
+        --accent: #8cc5ae;
+        --accent-hover: #a2d3bf;
+        --on-accent: #0e1a15;
+        --bar: #27352f;
+        --seat-off: #2c3430;
+        --full: #f29b8f;
+        --lift-small: 0 1px 1px rgb(4 6 5 / 0.36), 0 1px 2px rgb(4 6 5 / 0.36);
         --edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
-        --button: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(4 5 6 / 0.5);
+        --recess: inset 0 1px 3px rgb(4 6 5 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+        --button: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(4 6 5 / 0.5);
       }
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --page: #0e1320;
-      --sheet: #161c2c;
-      --well: #0b0f1a;
-      --hover: #1e2538;
-      --line: rgb(226 232 245 / 0.1);
-      --ink: #e7ebf4;
-      --ink-2: #b9c1d3;
-      --muted: #959eb3;
-      --accent: #9cb1ff;
-      --accent-hover: #b4c4ff;
-      --accent-soft: rgb(156 177 255 / 0.14);
-      --on-accent: #0e1530;
-      --full: #ff9a90;
-      --empty: rgb(226 232 245 / 0.34);
-      --lift-small: 0 1px 1px rgb(4 5 6 / 0.36), 0 1px 2px rgb(4 5 6 / 0.36);
-      --lift: 0 2px 3px rgb(4 5 6 / 0.36), 0 6px 12px rgb(4 5 6 / 0.36), 0 12px 24px -3px rgb(4 5 6 / 0.45);
-      --recess: inset 0 1px 3px rgb(4 5 6 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+      --page: #141816;
+      --side: #0f1211;
+      --hover: #1d2220;
+      --press: #252b28;
+      --line: rgb(228 235 231 / 0.1);
+      --ink: #e4eae6;
+      --ink-2: #b7c0bb;
+      --muted: #96a19b;
+      --accent: #8cc5ae;
+      --accent-hover: #a2d3bf;
+      --on-accent: #0e1a15;
+      --bar: #27352f;
+      --seat-off: #2c3430;
+      --full: #f29b8f;
+      --lift-small: 0 1px 1px rgb(4 6 5 / 0.36), 0 1px 2px rgb(4 6 5 / 0.36);
       --edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
-      --button: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(4 5 6 / 0.5);
+      --recess: inset 0 1px 3px rgb(4 6 5 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+      --button: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(4 6 5 / 0.5);
     }
 
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.5 var(--sans); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 400 15px/1.5 var(--font); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     a { color: inherit; }
-    h1, h2, p, ul, dl, dd { margin: 0; }
+    h1, h2, p, ul { margin: 0; }
     ul { padding: 0; list-style: none; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     ::selection { background: var(--accent); color: var(--on-accent); }
-    .skip { position: absolute; left: 16px; top: -64px; padding: 12px 16px; background: var(--ink); color: var(--page); border-radius: 8px; }
+    .skip { position: absolute; left: 16px; top: -64px; padding: 12px 16px; background: var(--ink); color: var(--page); border-radius: 6px; }
     .skip:focus { top: 16px; }
-    /* The shell: a quiet panel on the left for finding your way, the work on the right. */
-    .shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
-    .side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 32px; height: 100vh; padding: 28px 16px 24px; }
-    .brand { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 40px; padding: 0 12px; font: 700 20px/1 var(--serif); text-decoration: none; }
+
+    .shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+
+    /* The panel: where you are, where else to go, nothing more. */
+    .side { display: flex; flex-direction: column; gap: 24px; padding: 20px 12px; background: var(--side); }
+    .brand { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 36px; padding: 0 8px; font-weight: 600; font-size: 16px; text-decoration: none; }
     .brand svg { width: 20px; height: 20px; color: var(--accent); }
     .brand:active { color: var(--ink-2); }
-    .nav { display: grid; gap: 4px; }
-    .nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 8px 12px; border-radius: 8px; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: background-color 140ms var(--ease), color 140ms var(--ease); }
+    .nav { display: grid; gap: 2px; }
+    .nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
     .nav a:hover { background: var(--hover); color: var(--ink); }
-    .nav a:active { background: var(--well); }
-    .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-    .nav a[aria-current="page"]:active { background: var(--well); }
-    .nav small { font-size: 14px; color: var(--muted); }
-    .nav-rule { height: 1px; margin: 12px; background: var(--line); }
-    .theme { display: inline-flex; align-items: center; gap: 12px; align-self: flex-start; min-height: 40px; margin-top: auto; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; }
-    .theme:hover { color: var(--ink); }
-    .theme:active { background: var(--hover); }
+    .nav a:active { background: var(--press); }
+    .nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+    .nav a[aria-current="page"] .icon { color: var(--accent); }
+    .nav .icon { width: 16px; height: 16px; flex: none; color: var(--muted); }
+    .nav .label { display: inline-flex; align-items: center; gap: 8px; }
+    .nav small { font-size: 13px; color: var(--muted); }
+    .nav-group { padding: 16px 8px 4px; font-size: 13px; color: var(--muted); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 32px; margin-top: auto; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); font: inherit; font-size: 13px; cursor: pointer; }
+    .theme:hover { color: var(--ink); background: var(--hover); }
+    .theme:active { background: var(--press); }
     .theme:disabled { opacity: 0.5; cursor: not-allowed; }
-    .theme-track { position: relative; width: 32px; height: 20px; border-radius: 12px; background: var(--well); box-shadow: var(--recess); transition: background-color 160ms var(--ease); }
-    .theme-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--sheet); box-shadow: var(--edge), var(--lift-small); transition: transform 160ms var(--ease); }
+    .theme-track { position: relative; width: 28px; height: 16px; border-radius: 8px; background: var(--seat-off); box-shadow: var(--recess); transition: background-color 160ms var(--ease); }
+    .theme-knob { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--page); box-shadow: var(--edge), var(--lift-small); transition: transform 160ms var(--ease); }
     .theme[aria-checked="true"] .theme-track { background: var(--accent); }
     .theme[aria-checked="true"] .theme-knob { transform: translateX(12px); }
-    .main { width: 100%; max-width: 1184px; padding: 0 40px; }
 
-    /* The lead: one sentence about what needs the owner this week, then the month in three lines. */
-    .lead { display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 56px; align-items: end; padding: 56px 0 48px; }
-    .lead h1 { max-width: 15ch; font: 700 48px/1.08 var(--serif); letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
-    .lead-note { max-width: 52ch; margin-top: 16px; font-size: 18px; color: var(--ink-2); text-wrap: pretty; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-    .button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 8px; background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), var(--lift-small); font: 600 16px/24px var(--sans); text-decoration: none; overflow-wrap: anywhere; transition: background-color 140ms var(--ease), transform 100ms var(--ease); }
+    /* The work area. */
+    .main { width: 100%; max-width: 1120px; padding: 24px 40px 64px; }
+    .head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .head h1 { font-size: 20px; line-height: 28px; font-weight: 600; }
+    .title { display: flex; align-items: baseline; gap: 12px; }
+    .title p { color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .button { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 12px; border-radius: 6px; background: var(--page); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), var(--lift-small); font: 500 14px/20px var(--font); text-decoration: none; transition: background-color 120ms var(--ease), transform 100ms var(--ease); }
     .button:hover { background: var(--hover); }
     .button:active { transform: scale(0.97); }
     .button-primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--button); }
     .button-primary:hover { background: var(--accent-hover); }
 
-    .month { border-top: 2px solid var(--ink); }
-    .month div { min-width: 0; display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    .month dt { font-size: 14px; color: var(--muted); }
-    .month dd { font: 700 28px/1.15 var(--serif); }
-    .month dd span { display: block; margin-top: 4px; font: 400 14px/1.4 var(--sans); color: var(--ink-2); }
+    section { margin-top: 40px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
+    h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+    .note { font-size: 13px; color: var(--muted); }
+    .note b { color: var(--full); font-weight: 600; }
 
-    /* Sheets: white porcelain on the page, raised by one soft shadow. */
-    .sheet { background: var(--sheet); border-radius: 12px; box-shadow: var(--edge), var(--lift); }
-    .sheet-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 24px 28px 16px; }
-    .sheet h2 { font: 700 24px/1.2 var(--serif); }
-    .note { font-size: 14px; color: var(--muted); }
+    /* Classes: a real table. Each seat is one small block, so a full class reads as a solid bar. */
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--muted); text-align: left; }
+    td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th:first-child, td:first-child { padding-left: 0; }
+    th:last-child, td:last-child { padding-right: 0; text-align: right; }
+    td b { font-weight: 500; }
+    td span { color: var(--muted); }
+    .c-when { width: 168px; white-space: nowrap; }
+    .c-seats { width: 240px; }
+    .c-seats span { margin-left: 8px; font-size: 13px; }
+    .meter { vertical-align: middle; }
+    .seat-on { fill: var(--accent); }
+    .seat-off { fill: var(--seat-off); }
+    .c-status { width: 240px; }
+    .full { color: var(--full); font-weight: 500; }
+    .text-button { display: inline-block; margin-left: 8px; padding: 4px 0; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    .text-button:hover { color: var(--accent-hover); }
+    .text-button:active { opacity: 0.7; }
 
-    /* A class is a row of people, so each seat is drawn as a pot. Glazed pots are booked. */
-    .classes li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 248px 232px; align-items: center; gap: 24px; padding: 20px 28px; border-top: 1px solid var(--line); }
-    .when b { display: block; font: 700 24px/1.1 var(--serif); }
-    .when span, .who { display: block; font-size: 14px; color: var(--muted); }
-    .what b { display: block; font-weight: 600; font-size: 18px; line-height: 1.3; }
-    .seats { display: grid; gap: 4px; }
-    .pots { display: block; height: 20px; width: auto; max-width: 100%; }
-    .pot-on { fill: var(--accent); }
-    .pot-off { fill: none; stroke: var(--empty); stroke-width: 1.5; }
-    .count { font-size: 14px; color: var(--ink-2); }
-    .status { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; color: var(--ink-2); text-align: right; }
-    .status-full { color: var(--full); font-weight: 600; }
-    .status .button { min-height: 40px; padding: 8px 16px; font-size: 15px; }
-
-    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; margin: 24px 0 64px; }
-    .trend { display: flex; flex-direction: column; }
-    .chart-wrap { padding: 0 28px 16px; }
-    .chart-read { margin: auto 28px 0; padding: 16px 0 24px; border-top: 1px solid var(--line); color: var(--ink-2); }
-    .chart-read b { color: var(--ink); font-weight: 600; }
+    /* Lower row: the month next to the kiln. */
+    .lower { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; }
+    .figures { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-bottom: 16px; }
+    .figures p { font-size: 13px; color: var(--muted); }
+    .figures b { display: block; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--ink); }
     .chart { display: block; width: 100%; height: auto; }
     .chart-grid { stroke: var(--line); stroke-width: 1; }
-    .chart-axis { fill: var(--muted); font: 400 14px var(--sans); }
-    .chart-last { fill: none; stroke: var(--empty); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .chart-area { fill: var(--accent-soft); }
-    .chart-this { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-    .chart-dot { fill: var(--accent); stroke: var(--sheet); stroke-width: 3; }
-    .chart-key { fill: var(--ink-2); font: 600 14px var(--sans); }
+    .chart-axis { fill: var(--muted); font: 400 12px var(--font); }
+    .bar { fill: var(--bar); }
+    .bar-now { fill: var(--accent); }
+    .chart-last { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+    .chart-key { fill: var(--ink); font: 600 13px var(--font); }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 2px; background: var(--bar); vertical-align: -1px; }
+    .legend i.mark { height: 2px; border-radius: 0; background: var(--ink); vertical-align: 4px; }
 
     /* The kiln, drawn in section: four shelves, four places each, a pot on every booked place. */
-    .kiln .sheet-head { padding-bottom: 8px; }
-    .kiln-figure { max-width: 288px; margin: 0 auto; padding: 0 28px; }
+    .kiln-figure { max-width: 260px; }
     .kiln-figure svg { display: block; width: 100%; height: auto; }
-    .kiln-wall { fill: var(--well); stroke: var(--ink-2); stroke-width: 2; }
+    .kiln-wall { fill: var(--side); stroke: var(--ink-2); stroke-width: 2; }
     .kiln-shelf { stroke: var(--ink-2); stroke-width: 3; stroke-linecap: round; }
     .kiln-post { stroke: var(--muted); stroke-width: 2; }
-    .kiln-free { fill: none; stroke: var(--empty); stroke-width: 1.5; stroke-dasharray: 3 3; }
-    .kiln-caption { padding: 16px 28px 0; color: var(--ink-2); }
-    .later { margin: 16px 28px 0; padding-bottom: 24px; }
-    .later li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-    .later b { display: block; font-weight: 600; }
-    .later span { font-size: 14px; color: var(--muted); }
-    .later em { font-style: normal; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+    .pot-on { fill: var(--accent); }
+    .pot-free { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .kiln-caption { margin-top: 12px; color: var(--ink-2); }
+    .later { margin-top: 16px; }
+    .later li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+    .later span { display: block; font-size: 13px; color: var(--muted); }
+    .later em { font-style: normal; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 
     @media (max-width: 1024px) {
       .shell { grid-template-columns: minmax(0, 1fr); }
-      .side { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; height: auto; padding: 12px 24px; border-bottom: 1px solid var(--line); }
-      .brand { padding: 0; }
+      .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 24px; border-bottom: 1px solid var(--line); }
       .nav { display: flex; flex-wrap: wrap; flex: 1 1 auto; min-width: 0; }
-      .nav-rule { display: none; }
+      .nav-group { display: none; }
       .theme { margin: 0 0 0 auto; }
-      .main { padding: 0 24px; }
-      .lead { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 40px 0 32px; }
-      .month { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
-      .classes li { grid-template-columns: 96px minmax(0, 1fr) 216px; gap: 8px 24px; }
-      .status { grid-column: 2 / -1; justify-content: flex-start; text-align: left; }
-      .pair { grid-template-columns: minmax(0, 1fr) 300px; }
+      .main { padding: 24px 24px 56px; }
+      .lower { grid-template-columns: minmax(0, 1fr) 260px; gap: 40px; }
     }
-    @media (max-width: 900px) {
-      .pair { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 860px) {
+      .lower { grid-template-columns: minmax(0, 1fr); gap: 0; }
     }
     @media (max-width: 720px) {
       .side { gap: 4px 16px; padding: 8px 16px; }
-      .main { padding: 0 16px; }
       .nav { order: 3; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; }
       .brand, .nav a, .theme { min-height: 44px; }
-      .lead h1 { font-size: 36px; }
-      .lead-note { font-size: 16px; }
-      .month { grid-template-columns: minmax(0, 1fr); }
-      .month dd { font-size: 24px; }
-      .sheet-head { flex-direction: column; padding: 20px 16px 12px; }
-      .classes li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; }
-      .when b { display: inline; font-size: 20px; }
-      .when span { display: inline; margin-left: 8px; }
-      .status { grid-column: auto; }
-      .status .button { min-height: 44px; }
-      .chart-wrap { padding: 0 8px 16px; }
-      .chart-read { margin: 0 16px; }
-      .chart-axis { font-size: 24px; }
-      .chart-key { font-size: 28px; }
-      .kiln-figure, .kiln-caption { padding-left: 16px; padding-right: 16px; }
-      .later { margin: 16px 16px 0; }
+      .main { padding: 20px 16px 48px; }
+      .button { min-height: 44px; }
+      thead { display: none; }
+      tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+      td { display: block; width: auto; padding: 0; border: 0; }
+      td:last-child { text-align: left; }
+      .c-when { grid-column: 1 / -1; font-size: 13px; }
+      .c-class { grid-column: 1 / -1; }
+      .c-class span { display: block; font-size: 13px; }
+      .c-seats, .c-status { width: auto; }
+      .text-button { padding: 12px 0; }
+      .chart-axis { font-size: 20px; }
+      .chart-key { font-size: 22px; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
@@ -244,21 +237,20 @@
   <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
     <symbol id="pot" viewBox="0 0 16 20"><path d="M5 1h6v2.2l-.8.8C13 5.4 15 8 15 11.4 15 15.8 11.9 19 8 19S1 15.8 1 11.4C1 8 3 5.4 5.8 4L5 3.2z"/></symbol>
   </svg>
-
   <div class="shell">
     <nav class="side" aria-label="Main">
       <a class="brand" href="#main">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v2.5l-1 1c3 1.6 5 4.3 5 7.6C20 18.5 16.4 22 12 22s-8-3.5-8-7.9c0-3.3 2-6 5-7.6l-1-1z"/><path d="M7.5 12.5c3 1.4 6 1.4 9 0"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v2.5l-1 1c3 1.6 5 4.3 5 7.6C20 18.5 16.4 22 12 22s-8-3.5-8-7.9c0-3.3 2-6 5-7.6l-1-1z"/></svg>
         Clayroom
       </a>
       <ul class="nav">
-        <li><a href="#main" aria-current="page">This week</a></li>
-        <li><a href="#classes">Classes</a></li>
-        <li><a href="#kiln">Kiln</a></li>
-        <li><a href="#main">Members <small>142</small></a></li>
-        <li class="nav-rule" role="presentation"></li>
-        <li><a href="#main">Rooms</a></li>
-        <li><a href="#main">Settings</a></li>
+        <li><a href="#main" aria-current="page"><span class="label"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>This week</span></a></li>
+        <li><a href="#classes"><span class="label"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>Classes</span></a></li>
+        <li><a href="#kiln"><span class="label"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 14V6.5C2.5 4 5 2 8 2s5.5 2 5.5 4.5V14zM2.5 10h11"/></svg>Kiln</span></a></li>
+        <li><a href="#main"><span class="label"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c.6-2.8 2.6-4.5 5-4.5s4.4 1.7 5 4.5"/></svg>Members</span> <small>142</small></a></li>
+        <li class="nav-group" role="presentation">Studio</li>
+        <li><a href="#main"><span class="label"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 14V3.5h12V14M6 14v-4h4v4"/></svg>Rooms</span></a></li>
+        <li><a href="#main"><span class="label"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2.25"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>Settings</span></a></li>
       </ul>
       <button class="theme" type="button" role="switch" aria-checked="false" data-theme-toggle hidden>
         <span class="theme-track" aria-hidden="true"><span class="theme-knob"></span></span>
@@ -267,115 +259,93 @@
     </nav>
 
     <main id="main" class="main">
-    <section class="lead" aria-labelledby="lead-title">
-      <div>
-        <h1 id="lead-title">Two classes are full and 8 people are waiting</h1>
-        <p class="lead-note">Saturday's wheel throwing and Tuesday's kiln night, 12 to 18 December. A second date for each would seat most of the waiting list before the holidays.</p>
+      <header class="head">
+        <div class="title"><h1>This week</h1><p>12 to 18 Dec</p></div>
         <div class="actions">
-          <a class="button button-primary" href="#classes">Add second dates</a>
           <a class="button" href="#classes">Export CSV</a>
+          <a class="button button-primary" href="#classes">New class</a>
         </div>
-      </div>
-      <dl class="month" aria-label="December so far">
-        <div><dt>Bookings in December</dt><dd>214 <span>18 more than this point in November</span></dd></div>
-        <div><dt>Taken in December</dt><dd>AED 38,520</dd></div>
-        <div><dt>Seats filled</dt><dd>86%</dd></div>
-      </dl>
-    </section>
+      </header>
 
-    <section class="sheet" id="classes" aria-labelledby="classes-title">
-      <div class="sheet-head">
-        <h2 id="classes-title">This week's classes</h2>
-        <p class="note">Each pot is a seat. Glazed ones are booked.</p>
-      </div>
-      <ul class="classes">
-        <li>
-          <p class="when"><b>Sat 12</b> <span>10:00</span></p>
-          <p class="what"><b>Wheel throwing basics</b> <span class="who">With Athul, 2 hours</span></p>
-          <div class="seats">
-            <svg class="pots" viewBox="0 0 160 20" role="img" aria-label="8 of 8 seats booked"><use class="pot-on" href="#pot" x="0" width="16" height="20"/><use class="pot-on" href="#pot" x="20" width="16" height="20"/><use class="pot-on" href="#pot" x="40" width="16" height="20"/><use class="pot-on" href="#pot" x="60" width="16" height="20"/><use class="pot-on" href="#pot" x="80" width="16" height="20"/><use class="pot-on" href="#pot" x="100" width="16" height="20"/><use class="pot-on" href="#pot" x="120" width="16" height="20"/><use class="pot-on" href="#pot" x="140" width="16" height="20"/></svg>
-            <span class="count">8 of 8 seats</span>
-          </div>
-          <div class="status"><span class="status-full">Full, 5 waiting</span><a class="button" href="#classes">Add a date</a></div>
-        </li>
-        <li>
-          <p class="when"><b>Sat 12</b> <span>14:00</span></p>
-          <p class="what"><b>Glazing workshop</b> <span class="who">With Jacob, 3 hours</span></p>
-          <div class="seats">
-            <svg class="pots" viewBox="0 0 160 20" role="img" aria-label="6 of 8 seats booked"><use class="pot-on" href="#pot" x="0" width="16" height="20"/><use class="pot-on" href="#pot" x="20" width="16" height="20"/><use class="pot-on" href="#pot" x="40" width="16" height="20"/><use class="pot-on" href="#pot" x="60" width="16" height="20"/><use class="pot-on" href="#pot" x="80" width="16" height="20"/><use class="pot-on" href="#pot" x="100" width="16" height="20"/><use class="pot-off" href="#pot" x="120" width="16" height="20"/><use class="pot-off" href="#pot" x="140" width="16" height="20"/></svg>
-            <span class="count">6 of 8 seats</span>
-          </div>
-          <div class="status"><span>2 seats left</span></div>
-        </li>
-        <li>
-          <p class="when"><b>Sun 13</b> <span>11:00</span></p>
-          <p class="what"><b>Hand building for kids</b> <span class="who">With Jacob, ages 6 to 11</span></p>
-          <div class="seats">
-            <svg class="pots" viewBox="0 0 200 20" role="img" aria-label="5 of 10 seats booked"><use class="pot-on" href="#pot" x="0" width="16" height="20"/><use class="pot-on" href="#pot" x="20" width="16" height="20"/><use class="pot-on" href="#pot" x="40" width="16" height="20"/><use class="pot-on" href="#pot" x="60" width="16" height="20"/><use class="pot-on" href="#pot" x="80" width="16" height="20"/><use class="pot-off" href="#pot" x="100" width="16" height="20"/><use class="pot-off" href="#pot" x="120" width="16" height="20"/><use class="pot-off" href="#pot" x="140" width="16" height="20"/><use class="pot-off" href="#pot" x="160" width="16" height="20"/><use class="pot-off" href="#pot" x="180" width="16" height="20"/></svg>
-            <span class="count">5 of 10 seats</span>
-          </div>
-          <div class="status"><span>5 seats left</span></div>
-        </li>
-        <li>
-          <p class="when"><b>Tue 15</b> <span>18:30</span></p>
-          <p class="what"><b>Kiln firing night</b> <span class="who">With Athul, evening</span></p>
-          <div class="seats">
-            <svg class="pots" viewBox="0 0 240 20" role="img" aria-label="12 of 12 seats booked"><use class="pot-on" href="#pot" x="0" width="16" height="20"/><use class="pot-on" href="#pot" x="20" width="16" height="20"/><use class="pot-on" href="#pot" x="40" width="16" height="20"/><use class="pot-on" href="#pot" x="60" width="16" height="20"/><use class="pot-on" href="#pot" x="80" width="16" height="20"/><use class="pot-on" href="#pot" x="100" width="16" height="20"/><use class="pot-on" href="#pot" x="120" width="16" height="20"/><use class="pot-on" href="#pot" x="140" width="16" height="20"/><use class="pot-on" href="#pot" x="160" width="16" height="20"/><use class="pot-on" href="#pot" x="180" width="16" height="20"/><use class="pot-on" href="#pot" x="200" width="16" height="20"/><use class="pot-on" href="#pot" x="220" width="16" height="20"/></svg>
-            <span class="count">12 of 12 seats</span>
-          </div>
-          <div class="status"><span class="status-full">Full, 3 waiting</span><a class="button" href="#classes">Add a date</a></div>
-        </li>
-      </ul>
-    </section>
-
-    <div class="pair">
-      <section class="sheet trend" aria-labelledby="chart-title">
-        <div class="sheet-head">
-          <h2 id="chart-title">Bookings per week</h2>
-          <p class="note">Last eight weeks, against the same weeks in 2025</p>
+      <section id="classes" aria-labelledby="classes-title">
+        <div class="section-head">
+          <h2 id="classes-title">Classes</h2>
+          <p class="note"><b>2 full</b>, 8 people on the waiting list</p>
         </div>
-        <div class="chart-wrap">
-          <svg class="chart" viewBox="0 0 740 330" role="img" aria-label="Line chart. Weekly bookings rose from 42 to 66 over eight weeks, above 2025 in every week.">
-            <g class="chart-grid"><path d="M40 280H700M40 210H700M40 140H700M40 70H700"/></g>
-            <g class="chart-axis" text-anchor="end"><text x="28" y="285">30</text><text x="28" y="215">40</text><text x="28" y="145">50</text><text x="28" y="75">60</text></g>
-            <g class="chart-axis" text-anchor="middle"><text x="40" y="314">19 Oct</text><text x="228.6" y="314">2 Nov</text><text x="417.1" y="314">16 Nov</text><text x="605.7" y="314">30 Nov</text></g>
-            <polygon class="chart-area" points="40,280 40,196 134.3,154 228.6,175 322.9,119 417.1,84 511.4,63 605.7,91 700,28 700,280"/>
-            <polyline class="chart-last" points="40,224 134.3,210 228.6,182 322.9,203 417.1,161 511.4,140 605.7,126 700,147"/>
-            <polyline class="chart-this" points="40,196 134.3,154 228.6,175 322.9,119 417.1,84 511.4,63 605.7,91 700,28"/>
-            <circle class="chart-dot" cx="700" cy="28" r="6"/>
-            <text class="chart-key" x="684" y="22" text-anchor="end">66 this week</text>
-            <text class="chart-key" x="700" y="176" text-anchor="end">49 a year ago</text>
-          </svg>
-        </div>
-        <p class="chart-read"><b>Ahead of last year in all eight weeks,</b> by about 9 bookings a week. Saturday classes fill first, so a second date works best there.</p>
+        <table>
+          <thead><tr><th scope="col">When</th><th scope="col">Class</th><th scope="col">Seats</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="c-when"><b>Sat 12 Dec</b> <span>10:00</span></td>
+            <td class="c-class"><b>Wheel throwing basics</b> <span>with Athul</span></td>
+            <td class="c-seats"><svg class="meter" viewBox="0 0 94 8" width="94" height="8" aria-hidden="true"><rect class="seat-on" x="0" width="10" height="8" rx="2"/><rect class="seat-on" x="12" width="10" height="8" rx="2"/><rect class="seat-on" x="24" width="10" height="8" rx="2"/><rect class="seat-on" x="36" width="10" height="8" rx="2"/><rect class="seat-on" x="48" width="10" height="8" rx="2"/><rect class="seat-on" x="60" width="10" height="8" rx="2"/><rect class="seat-on" x="72" width="10" height="8" rx="2"/><rect class="seat-on" x="84" width="10" height="8" rx="2"/></svg> <span>8 of 8</span></td>
+            <td class="c-status"><span class="full">Full, 5 waiting</span> <a class="text-button" href="#classes">Add a date</a></td>
+          </tr>
+          <tr>
+            <td class="c-when"><b>Sat 12 Dec</b> <span>14:00</span></td>
+            <td class="c-class"><b>Glazing workshop</b> <span>with Jacob</span></td>
+            <td class="c-seats"><svg class="meter" viewBox="0 0 94 8" width="94" height="8" aria-hidden="true"><rect class="seat-on" x="0" width="10" height="8" rx="2"/><rect class="seat-on" x="12" width="10" height="8" rx="2"/><rect class="seat-on" x="24" width="10" height="8" rx="2"/><rect class="seat-on" x="36" width="10" height="8" rx="2"/><rect class="seat-on" x="48" width="10" height="8" rx="2"/><rect class="seat-on" x="60" width="10" height="8" rx="2"/><rect class="seat-off" x="72" width="10" height="8" rx="2"/><rect class="seat-off" x="84" width="10" height="8" rx="2"/></svg> <span>6 of 8</span></td>
+            <td class="c-status"><span class="open">2 left</span></td>
+          </tr>
+          <tr>
+            <td class="c-when"><b>Sun 13 Dec</b> <span>11:00</span></td>
+            <td class="c-class"><b>Hand building for kids</b> <span>with Jacob</span></td>
+            <td class="c-seats"><svg class="meter" viewBox="0 0 118 8" width="118" height="8" aria-hidden="true"><rect class="seat-on" x="0" width="10" height="8" rx="2"/><rect class="seat-on" x="12" width="10" height="8" rx="2"/><rect class="seat-on" x="24" width="10" height="8" rx="2"/><rect class="seat-on" x="36" width="10" height="8" rx="2"/><rect class="seat-on" x="48" width="10" height="8" rx="2"/><rect class="seat-off" x="60" width="10" height="8" rx="2"/><rect class="seat-off" x="72" width="10" height="8" rx="2"/><rect class="seat-off" x="84" width="10" height="8" rx="2"/><rect class="seat-off" x="96" width="10" height="8" rx="2"/><rect class="seat-off" x="108" width="10" height="8" rx="2"/></svg> <span>5 of 10</span></td>
+            <td class="c-status"><span class="open">5 left</span></td>
+          </tr>
+          <tr>
+            <td class="c-when"><b>Tue 15 Dec</b> <span>18:30</span></td>
+            <td class="c-class"><b>Kiln firing night</b> <span>with Athul</span></td>
+            <td class="c-seats"><svg class="meter" viewBox="0 0 142 8" width="142" height="8" aria-hidden="true"><rect class="seat-on" x="0" width="10" height="8" rx="2"/><rect class="seat-on" x="12" width="10" height="8" rx="2"/><rect class="seat-on" x="24" width="10" height="8" rx="2"/><rect class="seat-on" x="36" width="10" height="8" rx="2"/><rect class="seat-on" x="48" width="10" height="8" rx="2"/><rect class="seat-on" x="60" width="10" height="8" rx="2"/><rect class="seat-on" x="72" width="10" height="8" rx="2"/><rect class="seat-on" x="84" width="10" height="8" rx="2"/><rect class="seat-on" x="96" width="10" height="8" rx="2"/><rect class="seat-on" x="108" width="10" height="8" rx="2"/><rect class="seat-on" x="120" width="10" height="8" rx="2"/><rect class="seat-on" x="132" width="10" height="8" rx="2"/></svg> <span>12 of 12</span></td>
+            <td class="c-status"><span class="full">Full, 3 waiting</span> <a class="text-button" href="#classes">Add a date</a></td>
+          </tr>
+          </tbody>
+        </table>
       </section>
 
-      <section class="sheet kiln" id="kiln" aria-labelledby="kiln-title">
-        <div class="sheet-head">
-          <h2 id="kiln-title">Kiln 1</h2>
-          <p class="note">Bisque to cone 06, Wed 16 at 18:00</p>
-        </div>
-        <div class="kiln-figure">
-          <svg viewBox="0 0 300 236" role="img" aria-label="Kiln 1 in section: four shelves of four places, 14 places booked and 2 free on the top shelf">
-            <path class="kiln-wall" d="M16 220V76C16 42 82 16 150 16s134 26 134 60v144z"/>
-            <g class="kiln-post"><path d="M44 92v124M256 92v124"/></g>
-            <g class="kiln-shelf"><path d="M36 92h228M36 136h228M36 180h228M36 220h228"/></g>
-            <g class="pot-on">
-              <use href="#pot" x="58" y="148" width="26" height="32"/><use href="#pot" x="114" y="148" width="26" height="32"/><use href="#pot" x="170" y="148" width="26" height="32"/><use href="#pot" x="222" y="148" width="26" height="32"/>
-              <use href="#pot" x="58" y="188" width="26" height="32"/><use href="#pot" x="114" y="188" width="26" height="32"/><use href="#pot" x="170" y="188" width="26" height="32"/><use href="#pot" x="222" y="188" width="26" height="32"/>
-              <use href="#pot" x="58" y="104" width="26" height="32"/><use href="#pot" x="114" y="104" width="26" height="32"/><use href="#pot" x="170" y="104" width="26" height="32"/><use href="#pot" x="222" y="104" width="26" height="32"/>
-              <use href="#pot" x="58" y="60" width="26" height="32"/><use href="#pot" x="114" y="60" width="26" height="32"/>
-            </g>
-            <g class="kiln-free"><use href="#pot" x="170" y="60" width="26" height="32"/><use href="#pot" x="222" y="60" width="26" height="32"/></g>
-          </svg>
-        </div>
-        <p class="kiln-caption">14 of 16 places booked. Two free on the top shelf.</p>
-        <ul class="later">
-          <li><p><b>Glaze, cone 6</b> <span>Fri 18, 09:00</span></p><em>Full</em></li>
-          <li><p><b>Glaze, cone 10</b> <span>Mon 21, 09:00</span></p><em>9 of 16 places</em></li>
-        </ul>
-      </section>
-    </div>
+      <div class="lower">
+        <section aria-labelledby="month-title">
+          <div class="section-head">
+            <h2 id="month-title">December so far</h2>
+            <p class="note">Bookings per week, last eight weeks</p>
+          </div>
+          <div class="figures">
+            <p><b>214</b> bookings, 18 ahead of November</p>
+            <p><b>AED 38,520</b> taken</p>
+            <p><b>86%</b> of seats filled</p>
+          </div>
+          <svg class="chart" viewBox="0 0 640 236" role="img" aria-label="Bar chart of bookings per week for the last eight weeks, from 42 to 66, with last year's numbers marked on each bar. This year is ahead in every week.">
+              <g class="chart-grid"><path d="M40 200H640M40 148.6H640M40 97.1H640M40 45.7H640"/></g>
+              <g class="chart-axis" text-anchor="end"><text x="28" y="204">0</text><text x="28" y="153">20</text><text x="28" y="101">40</text><text x="28" y="50">60</text></g>
+              <rect class="bar" x="48" y="92.0" width="44" height="108.0" rx="3"/><rect class="bar" x="122" y="76.6" width="44" height="123.4" rx="3"/><rect class="bar" x="196" y="84.3" width="44" height="115.7" rx="3"/><rect class="bar" x="270" y="63.7" width="44" height="136.3" rx="3"/><rect class="bar" x="344" y="50.9" width="44" height="149.1" rx="3"/><rect class="bar" x="418" y="43.1" width="44" height="156.9" rx="3"/><rect class="bar" x="492" y="53.4" width="44" height="146.6" rx="3"/><rect class="bar bar-now" x="566" y="30.3" width="44" height="169.7" rx="3"/>
+              <g class="chart-last"><path d="M44 102.3h52"/><path d="M118 97.1h52"/><path d="M192 86.9h52"/><path d="M266 94.6h52"/><path d="M340 79.1h52"/><path d="M414 71.4h52"/><path d="M488 66.3h52"/><path d="M562 74.0h52"/></g>
+              <text class="chart-key" x="588" y="22.3" text-anchor="middle">66</text>
+              <g class="chart-axis" text-anchor="middle"><text x="70" y="224">19 Oct</text><text x="144" y="224">26</text><text x="218" y="224">2 Nov</text><text x="292" y="224">9</text><text x="366" y="224">16</text><text x="440" y="224">23</text><text x="514" y="224">30</text><text x="588" y="224">7 Dec</text></g>
+            </svg>
+          <p class="legend"><span><i></i>This year</span><span><i class="mark"></i>Same week last year</span></p>
+        </section>
+
+        <section id="kiln" aria-labelledby="kiln-title">
+          <div class="section-head">
+            <h2 id="kiln-title">Kiln 1</h2>
+            <p class="note">Bisque, cone 06, Wed 16 at 18:00</p>
+          </div>
+          <div class="kiln-figure">
+            <svg viewBox="0 0 300 236" role="img" aria-label="Kiln 1 in section: four shelves of four places, 14 booked and 2 free on the top shelf">
+              <path class="kiln-wall" d="M16 220V76C16 42 82 16 150 16s134 26 134 60v144z"/>
+              <g class="kiln-post"><path d="M44 92v124M256 92v124"/></g>
+              <g class="kiln-shelf"><path d="M36 92h228M36 136h228M36 180h228M36 220h228"/></g>
+              <g class="pot-on"><use href="#pot" x="58" y="60" width="26" height="32"/><use href="#pot" x="114" y="60" width="26" height="32"/><use href="#pot" x="58" y="104" width="26" height="32"/><use href="#pot" x="114" y="104" width="26" height="32"/><use href="#pot" x="170" y="104" width="26" height="32"/><use href="#pot" x="222" y="104" width="26" height="32"/><use href="#pot" x="58" y="148" width="26" height="32"/><use href="#pot" x="114" y="148" width="26" height="32"/><use href="#pot" x="170" y="148" width="26" height="32"/><use href="#pot" x="222" y="148" width="26" height="32"/><use href="#pot" x="58" y="188" width="26" height="32"/><use href="#pot" x="114" y="188" width="26" height="32"/><use href="#pot" x="170" y="188" width="26" height="32"/><use href="#pot" x="222" y="188" width="26" height="32"/></g>
+              <g class="pot-free"><use href="#pot" x="170" y="60" width="26" height="32"/><use href="#pot" x="222" y="60" width="26" height="32"/></g>
+            </svg>
+          </div>
+          <p class="kiln-caption">14 of 16 places booked, 2 free on the top shelf.</p>
+          <ul class="later">
+            <li><p>Glaze, cone 6 <span>Fri 18, 09:00</span></p><em>Full</em></li>
+            <li><p>Glaze, cone 10 <span>Mon 21, 09:00</span></p><em>9 of 16 places</em></li>
+          </ul>
+        </section>
+      </div>
     </main>
   </div>
   <script>
