@@ -104,7 +104,7 @@ export function scanText(source, file = "input.html") {
     for (const seg of segments(line, kind, state)) {
       if (!seg.trim()) continue;
       // Drop HTML comments, inline code spans and <code> in prose, since commands are not copy.
-      const visible = kind === "text" ? seg.replace(/<!--.*?-->/g, " ").replace(/`[^`]*`/g, " ").replace(/<code\b[^>]*>.*?<\/code>/gi, " ") : seg;
+      const visible = kind === "text" ? seg.replace(/<!--.*?--!?>/g, " ").replace(/`[^`]*`/g, " ").replace(/<code\b[^>]*>.*?<\/code\b[^>]*>/gi, " ") : seg;
       for (const c of CHECKS) {
         const target = c.id === "generic-button" ? line : visible.replace(c.id === "exclamation" ? /<[^>]*>/g : /$^/, " ");
         const m = target.match(c.re);
@@ -112,7 +112,7 @@ export function scanText(source, file = "input.html") {
       }
       const h = /<h[1-3]\b[^>]*>(.*?)<\/h[1-3]>/i.exec(line);
       if (h && kind === "text" && isTitleCase(h[1])) {
-        findings.push({ file, line: i + 1, check: "title-case", match: h[1].replace(/<[^>]+>/g, "").trim().slice(0, 60), why: "Title Case heading. Use sentence case" });
+        findings.push({ file, line: i + 1, check: "title-case", match: h[1].replace(/<[^>]*>/g, "").replace(/[<>]/g, "").trim().slice(0, 60), why: "Title Case heading. Use sentence case" });
       }
     }
   });
