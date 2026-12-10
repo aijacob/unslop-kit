@@ -204,7 +204,8 @@ function stacks() {
   };
   const found = [];
   for (const el of document.body.querySelectorAll("*")) {
-    if (el.matches("script, style, svg, svg *, p, li, a, button, span, h1, h2, h3, h4, h5, h6, label, table *") || !visible(el)) continue;
+    // Lists hold peers, so even spacing between their items is right. Only sections are judged.
+    if (el.matches("script, style, svg, svg *, p, li, a, button, span, h1, h2, h3, h4, h5, h6, label, ul, ol, dl, table, table *") || !visible(el)) continue;
     const kids = [...el.children].filter(visible);
     if (kids.length < 3) continue;
     const boxes = kids.map(box);

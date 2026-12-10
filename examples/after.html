@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>December bookings | Clayroom</title>
-  <meta name="description" content="Demo dashboard for Clayroom, a fictional pottery studio: this week's classes with seats, bookings per week and the kiln schedule, in light and dark themes.">
+  <title>This week | Clayroom</title>
+  <meta name="description" content="Demo dashboard for Clayroom, a fictional pottery studio: this week's classes and seats, bookings per week and the kiln load, in light and dark.">
   <link rel="canonical" href="https://github.com/aijacob/unslop-kit/blob/main/examples/after.html">
-  <meta property="og:title" content="December bookings | Clayroom">
+  <meta property="og:title" content="This week | Clayroom">
   <meta property="og:description" content="The unslopped version of the unslop-kit demo dashboard for a fictional pottery studio.">
   <meta property="og:image" content="https://raw.githubusercontent.com/aijacob/unslop-kit/main/docs/screenshots/after.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"December bookings | Clayroom","description":"Demo dashboard for a fictional pottery studio, part of unslop-kit."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"This week | Clayroom","description":"Demo dashboard for a fictional pottery studio, part of unslop-kit."}</script>
   <script>
     // Apply a saved theme before the first paint, so the page never flashes the wrong one.
     try {
@@ -20,200 +20,212 @@
     } catch (e) {}
   </script>
   <style>
-    /* Light is the default. The palette comes from the studio: porcelain, celadon glaze, iron oxide. */
+    /* Blue-and-white stoneware: porcelain for the surfaces, cobalt glaze for the one accent,
+       copper red glaze only for a class that is full. Light is the default. */
     :root {
       color-scheme: light;
-      --page: #eef1ee;
-      --sheet: #fbfcfb;
-      --well: #e6eae6;
-      --hover: #e3e8e4;
-      --line: rgb(23 32 28 / 0.1);
-      --ink: #17201c;
-      --ink-2: #44514a;
-      --muted: #56625b;
-      --accent: #2a6652;
-      --accent-hover: #225343;
+      --page: #eef1f5;
+      --sheet: #ffffff;
+      --well: #e3e7ee;
+      --hover: #e6eaf1;
+      --line: rgb(21 27 43 / 0.1);
+      --ink: #151b2b;
+      --ink-2: #3c4559;
+      --muted: #5a6378;
+      --accent: #2a45b0;
+      --accent-hover: #22398f;
+      --accent-soft: rgb(42 69 176 / 0.1);
       --on-accent: #ffffff;
-      --attention: #8f4318;
-      --empty: rgb(23 32 28 / 0.28);
+      --full: #a02334;
+      --empty: rgb(21 27 43 / 0.32);
       /* One light, above the screen. Raised things catch it on their top edge and drop a soft shadow below.
-         These values come from skills/ui-depth/scripts/shadow.mjs "#eef1ee" --dark "#121614". */
-      --lift-small: 0 1px 1px rgb(24 32 24 / 0.05), 0 1px 2px rgb(24 32 24 / 0.05);
-      --lift: 0 2px 3px rgb(24 32 24 / 0.05), 0 6px 12px rgb(24 32 24 / 0.05), 0 12px 24px -3px rgb(24 32 24 / 0.08);
+         These values come from skills/ui-depth/scripts/shadow.mjs "#eef1f5" --dark "#0e1320". */
+      --lift-small: 0 1px 1px rgb(20 27 36 / 0.05), 0 1px 2px rgb(20 27 36 / 0.05);
+      --lift: 0 2px 3px rgb(20 27 36 / 0.05), 0 6px 12px rgb(20 27 36 / 0.05), 0 12px 24px -3px rgb(20 27 36 / 0.08);
+      --recess: inset 0 1px 2px rgb(20 27 36 / 0.1), inset 0 -1px 0 rgb(255 255 255 / 0.7);
       --edge: inset 0 1px 0 rgb(255 255 255 / 0.9);
-      --recess: inset 0 1px 2px rgb(24 32 24 / 0.1), inset 0 -1px 0 rgb(255 255 255 / 0.7);
-      --button: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(24 32 24 / 0.24);
-      --font: Seravek, "Gill Sans Nova", "Fira Sans", Ubuntu, "Segoe UI", Calibri, sans-serif;
+      --button: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(20 27 36 / 0.24);
+      --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style", Cambria, Georgia, serif;
+      --sans: Seravek, "Avenir Next", "Segoe UI Variable Text", "Segoe UI", "Fira Sans", Ubuntu, system-ui, sans-serif;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    /* Dark is its own theme, not the light one inverted: surfaces get lighter as they rise,
-       colors lose some chroma, and the top edge of each raised surface carries the highlight. */
+    /* Dark is the kiln at night: deep cobalt surfaces that get lighter as they rise, glazes that lose a little chroma. */
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --page: #121614;
-        --sheet: #1a201d;
-        --well: #0f1311;
-        --hover: #212824;
-        --line: rgb(226 236 230 / 0.1);
-        --ink: #e4eae6;
-        --ink-2: #b6c0ba;
-        --muted: #95a199;
-        --accent: #8cc5ae;
-        --accent-hover: #a2d3bf;
-        --on-accent: #0e1a15;
-        --attention: #e59b6e;
-        --empty: rgb(226 236 230 / 0.3);
-        --lift-small: 0 1px 1px rgb(4 6 5 / 0.36), 0 1px 2px rgb(4 6 5 / 0.36);
-        --lift: 0 2px 3px rgb(4 6 5 / 0.36), 0 6px 12px rgb(4 6 5 / 0.36), 0 12px 24px -3px rgb(4 6 5 / 0.45);
+        --page: #0e1320;
+        --sheet: #161c2c;
+        --well: #0b0f1a;
+        --hover: #1e2538;
+        --line: rgb(226 232 245 / 0.1);
+        --ink: #e7ebf4;
+        --ink-2: #b9c1d3;
+        --muted: #959eb3;
+        --accent: #9cb1ff;
+        --accent-hover: #b4c4ff;
+        --accent-soft: rgb(156 177 255 / 0.14);
+        --on-accent: #0e1530;
+        --full: #ff9a90;
+        --empty: rgb(226 232 245 / 0.34);
+        --lift-small: 0 1px 1px rgb(4 5 6 / 0.36), 0 1px 2px rgb(4 5 6 / 0.36);
+        --lift: 0 2px 3px rgb(4 5 6 / 0.36), 0 6px 12px rgb(4 5 6 / 0.36), 0 12px 24px -3px rgb(4 5 6 / 0.45);
         --edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
-        --recess: inset 0 1px 3px rgb(4 6 5 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.04);
-        --button: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(4 6 5 / 0.5);
+        --button: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(4 5 6 / 0.5);
       }
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --page: #121614;
-      --sheet: #1a201d;
-      --well: #0f1311;
-      --hover: #212824;
-      --line: rgb(226 236 230 / 0.1);
-      --ink: #e4eae6;
-      --ink-2: #b6c0ba;
-      --muted: #95a199;
-      --accent: #8cc5ae;
-      --accent-hover: #a2d3bf;
-      --on-accent: #0e1a15;
-      --attention: #e59b6e;
-      --empty: rgb(226 236 230 / 0.3);
-      --lift-small: 0 1px 1px rgb(4 6 5 / 0.36), 0 1px 2px rgb(4 6 5 / 0.36);
-      --lift: 0 2px 3px rgb(4 6 5 / 0.36), 0 6px 12px rgb(4 6 5 / 0.36), 0 12px 24px -3px rgb(4 6 5 / 0.45);
+      --page: #0e1320;
+      --sheet: #161c2c;
+      --well: #0b0f1a;
+      --hover: #1e2538;
+      --line: rgb(226 232 245 / 0.1);
+      --ink: #e7ebf4;
+      --ink-2: #b9c1d3;
+      --muted: #959eb3;
+      --accent: #9cb1ff;
+      --accent-hover: #b4c4ff;
+      --accent-soft: rgb(156 177 255 / 0.14);
+      --on-accent: #0e1530;
+      --full: #ff9a90;
+      --empty: rgb(226 232 245 / 0.34);
+      --lift-small: 0 1px 1px rgb(4 5 6 / 0.36), 0 1px 2px rgb(4 5 6 / 0.36);
+      --lift: 0 2px 3px rgb(4 5 6 / 0.36), 0 6px 12px rgb(4 5 6 / 0.36), 0 12px 24px -3px rgb(4 5 6 / 0.45);
+      --recess: inset 0 1px 3px rgb(4 5 6 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.04);
       --edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
-      --recess: inset 0 1px 3px rgb(4 6 5 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.04);
-      --button: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(4 6 5 / 0.5);
+      --button: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(4 5 6 / 0.5);
     }
 
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--page); color: var(--ink); font: 400 15px/1.5 var(--font); font-variant-numeric: tabular-nums; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.5 var(--sans); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     a { color: inherit; }
-    h1, h2, p, ul, ol { margin: 0; }
-    ul, ol { padding: 0; list-style: none; }
+    h1, h2, p, ul, dl, dd { margin: 0; }
+    ul { padding: 0; list-style: none; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     ::selection { background: var(--accent); color: var(--on-accent); }
     .skip { position: absolute; left: 16px; top: -64px; padding: 12px 16px; background: var(--ink); color: var(--page); border-radius: 8px; }
     .skip:focus { top: 16px; }
+    .wrap { max-width: 1184px; margin: 0 auto; padding: 0 32px; }
 
-    .shell { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100vh; }
-
-    /* The sidebar sits on the page itself. Only the work area is raised. */
-    .side { display: flex; flex-direction: column; gap: 32px; padding: 28px 16px 24px 24px; }
-    .brand { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 32px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
-    .brand:active { color: var(--ink-2); }
+    /* Top bar: the studio's name, four places to go, the theme. Nothing else competes with the week. */
+    .bar { border-bottom: 1px solid var(--line); }
+    .bar .wrap { display: flex; align-items: center; gap: 32px; min-height: 64px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font: 700 20px/1 var(--serif); text-decoration: none; }
     .brand svg { width: 20px; height: 20px; color: var(--accent); }
-    .nav { display: grid; gap: 4px; }
-    .nav a { position: relative; display: flex; align-items: baseline; justify-content: space-between; min-height: 36px; padding: 8px 12px; border-radius: 8px; color: var(--ink-2); text-decoration: none; line-height: 20px; transition: background-color 140ms var(--ease), color 140ms var(--ease); }
+    .brand:active { color: var(--ink-2); }
+    .bar nav { flex: 1 1 auto; min-width: 0; }
+    .nav { display: flex; flex-wrap: wrap; gap: 4px; }
+    .nav a { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border-radius: 8px; color: var(--ink-2); text-decoration: none; transition: background-color 140ms var(--ease), color 140ms var(--ease); }
     .nav a:hover { background: var(--hover); color: var(--ink); }
     .nav a:active { background: var(--well); }
-    .nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
-    .nav a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--accent); }
-    .nav small { font-size: 13px; color: var(--muted); }
-    .nav-rule { height: 1px; margin: 8px 12px; background: var(--line); }
-
-    .theme { display: inline-flex; align-items: center; gap: 12px; align-self: flex-start; margin-top: auto; min-height: 36px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+    .nav a[aria-current="page"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 8px 8px 0 0; }
+    .nav small { font-size: 14px; color: var(--muted); }
+    .theme { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; margin-left: auto; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; }
     .theme:hover { color: var(--ink); }
     .theme:active { background: var(--hover); }
     .theme:disabled { opacity: 0.5; cursor: not-allowed; }
-    .theme-track { position: relative; width: 32px; height: 20px; border-radius: 999px; background: var(--well); box-shadow: var(--recess); transition: background-color 160ms var(--ease); }
+    .theme-track { position: relative; width: 32px; height: 20px; border-radius: 12px; background: var(--well); box-shadow: var(--recess); transition: background-color 160ms var(--ease); }
     .theme-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--sheet); box-shadow: var(--edge), var(--lift-small); transition: transform 160ms var(--ease); }
     .theme[aria-checked="true"] .theme-track { background: var(--accent); }
     .theme[aria-checked="true"] .theme-knob { transform: translateX(12px); }
 
-    .main { padding: 28px 32px 48px 16px; max-width: 1200px; width: 100%; }
-    .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
-    .head h1 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.015em; }
-    .summary { margin-top: 12px; max-width: 56ch; font-size: 20px; line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
-    .summary b { font-weight: 600; color: var(--ink); white-space: nowrap; }
-    .head > div:first-child { min-width: 0; }
-    .head-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; min-width: 0; }
-    .button { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 16px; overflow-wrap: anywhere; border-radius: 8px; background: var(--sheet); color: var(--ink); box-shadow: var(--edge), var(--lift-small); font: 500 15px/20px var(--font); text-decoration: none; transition: background-color 140ms var(--ease), transform 100ms var(--ease); }
+    /* The lead: one sentence about what needs the owner this week, then the month in three lines. */
+    .lead { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 64px; align-items: end; padding: 56px 0 48px; }
+    .lead h1 { max-width: 15ch; font: 700 48px/1.08 var(--serif); letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
+    .lead-note { max-width: 52ch; margin-top: 16px; font-size: 18px; color: var(--ink-2); text-wrap: pretty; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 8px; background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), var(--lift-small); font: 600 16px/24px var(--sans); text-decoration: none; overflow-wrap: anywhere; transition: background-color 140ms var(--ease), transform 100ms var(--ease); }
     .button:hover { background: var(--hover); }
     .button:active { transform: scale(0.97); }
     .button-primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--button); }
     .button-primary:hover { background: var(--accent-hover); }
 
+    .month { border-top: 2px solid var(--ink); }
+    .month div { min-width: 0; display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .month dt { font-size: 14px; color: var(--muted); }
+    .month dd { font: 700 28px/1.15 var(--serif); }
+    .month dd span { display: block; margin-top: 4px; font: 400 14px/1.4 var(--sans); color: var(--ink-2); }
+
+    /* Sheets: white porcelain on the page, raised by one soft shadow. */
     .sheet { background: var(--sheet); border-radius: 12px; box-shadow: var(--edge), var(--lift); }
-    .sheet + .sheet { margin-top: 16px; }
-    .sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 20px 24px 12px; }
-    .sheet h2 { font-size: 16px; line-height: 1.3; font-weight: 600; }
-    .note { font-size: 13px; color: var(--muted); }
+    .sheet-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 24px 28px 16px; }
+    .sheet h2 { font: 700 24px/1.2 var(--serif); }
+    .note { font-size: 14px; color: var(--muted); }
 
-    /* A class is a row of people, so each seat is drawn. Filled seats are booked. */
-    .classes li { display: grid; grid-template-columns: 136px minmax(0, 1fr) 280px 264px; align-items: center; gap: 16px; padding: 12px 24px; border-top: 1px solid var(--line); }
-    .when b { display: block; font-weight: 500; }
-    .when span, .who { font-size: 13px; color: var(--muted); }
-    .what b { display: block; font-weight: 500; }
-    .seats { display: flex; align-items: center; gap: 12px; }
-    .dots { display: flex; gap: 4px; }
-    .dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--empty); }
-    .dots i.on { background: var(--ink-2); box-shadow: none; }
-    .count { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
-    .status { color: var(--ink-2); }
-    .status-full { color: var(--attention); font-weight: 500; }
-    .status a { display: inline-block; padding: 4px 0; margin-left: 8px; color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
+    /* A class is a row of people, so each seat is drawn as a pot. Glazed pots are booked. */
+    .classes li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 248px 232px; align-items: center; gap: 24px; padding: 20px 28px; border-top: 1px solid var(--line); }
+    .when b { display: block; font: 700 24px/1.1 var(--serif); }
+    .when span, .who { display: block; font-size: 14px; color: var(--muted); }
+    .what b { display: block; font-weight: 600; font-size: 18px; line-height: 1.3; }
+    .seats { display: grid; gap: 4px; }
+    .pots { display: block; height: 20px; width: auto; max-width: 100%; }
+    .pot-on { fill: var(--accent); }
+    .pot-off { fill: none; stroke: var(--empty); stroke-width: 1.5; }
+    .count { font-size: 14px; color: var(--ink-2); }
+    .status { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; color: var(--ink-2); text-align: right; }
+    .status-full { color: var(--full); font-weight: 600; }
+    .status .button { min-height: 40px; padding: 8px 16px; font-size: 15px; }
 
-    .split { display: grid; grid-template-columns: minmax(0, 1fr) 328px; }
-    .chart-wrap { padding: 0 24px 20px; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; margin: 24px 0 64px; }
+    .trend { display: flex; flex-direction: column; }
+    .chart-wrap { padding: 0 28px 16px; }
+    .chart-read { margin: auto 28px 0; padding: 16px 0 24px; border-top: 1px solid var(--line); color: var(--ink-2); }
+    .chart-read b { color: var(--ink); font-weight: 600; }
     .chart { display: block; width: 100%; height: auto; }
     .chart-grid { stroke: var(--line); stroke-width: 1; }
-    .chart-axis { fill: var(--muted); font: 400 13px var(--font); }
+    .chart-axis { fill: var(--muted); font: 400 14px var(--sans); }
     .chart-last { fill: none; stroke: var(--empty); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .chart-this { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-    .chart-dot { fill: var(--accent); stroke: var(--sheet); stroke-width: 2; }
-    .chart-key { fill: var(--ink-2); font: 500 13px var(--font); }
+    .chart-area { fill: var(--accent-soft); }
+    .chart-this { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-dot { fill: var(--accent); stroke: var(--sheet); stroke-width: 3; }
+    .chart-key { fill: var(--ink-2); font: 600 14px var(--sans); }
 
-    /* The kiln is a box you load from the front, so its panel is recessed and the shelves are drawn. */
-    .kiln { margin: 12px 12px 12px 0; padding: 16px 20px 20px; border-radius: 8px; background: var(--well); box-shadow: var(--recess); }
-    .kiln h2 { margin-bottom: 4px; }
-    .shelves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 16px 0 8px; }
-    .shelves i { height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--empty); }
-    .shelves i.on { background: var(--accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2); }
-    .later { margin-top: 16px; border-top: 1px solid var(--line); }
-    .later li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0 0; }
-    .later b { display: block; font-weight: 500; }
-    .later span { font-size: 13px; color: var(--muted); }
-    .later em { font-style: normal; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+    /* The kiln, drawn in section: four shelves, four places each, a pot on every booked place. */
+    .kiln .sheet-head { padding-bottom: 8px; }
+    .kiln-figure { max-width: 288px; margin: 0 auto; padding: 0 28px; }
+    .kiln-figure svg { display: block; width: 100%; height: auto; }
+    .kiln-wall { fill: var(--well); stroke: var(--ink-2); stroke-width: 2; }
+    .kiln-shelf { stroke: var(--ink-2); stroke-width: 3; stroke-linecap: round; }
+    .kiln-post { stroke: var(--muted); stroke-width: 2; }
+    .kiln-free { fill: none; stroke: var(--empty); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .kiln-caption { padding: 16px 28px 0; color: var(--ink-2); }
+    .later { margin: 16px 28px 0; padding-bottom: 24px; }
+    .later li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .later b { display: block; font-weight: 600; }
+    .later span { font-size: 14px; color: var(--muted); }
+    .later em { font-style: normal; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 
     @media (max-width: 1024px) {
-      .shell { grid-template-columns: minmax(0, 1fr); }
-      .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 16px 16px 0; }
-      .nav { display: flex; flex-wrap: wrap; gap: 4px; }
-      .nav a { gap: 8px; }
-      .nav a[aria-current="page"]::before { left: 12px; right: 12px; top: auto; bottom: 4px; width: auto; height: 2px; }
-      .nav-rule { display: none; }
-      .theme { margin: 0 0 0 auto; }
-      .main { padding: 24px 16px 48px; }
-      .classes li { grid-template-columns: 120px minmax(0, 1fr) 280px; gap: 4px 16px; }
-      .status { grid-column: 2 / -1; }
-      .split { grid-template-columns: minmax(0, 1fr); }
-      .kiln { margin: 0 12px 12px; }
+      .wrap { padding: 0 24px; }
+      .lead { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 40px 0 32px; }
+      .month { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+      .classes li { grid-template-columns: 96px minmax(0, 1fr) 216px; gap: 8px 24px; }
+      .status { grid-column: 2 / -1; justify-content: flex-start; text-align: left; }
+      .pair { grid-template-columns: minmax(0, 1fr); }
+      .kiln-figure { max-width: 420px; }
     }
     @media (max-width: 720px) {
-      .head { flex-direction: column; gap: 16px; }
-      .head h1 { font-size: 24px; }
-      .summary { font-size: 16px; }
-      .brand, .nav a, .theme, .button { min-height: 44px; }
-      .nav a { align-items: center; }
-      .button { min-height: 44px; }
-      .theme { margin: 0; }
-      .sheet-head { flex-direction: column; gap: 4px; padding: 16px 16px 12px; }
-      .classes li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 16px; }
-      .when b { display: inline; }
-      .when span { margin-left: 4px; }
+      .wrap { padding: 0 16px; }
+      .bar .wrap { flex-wrap: wrap; gap: 4px 16px; padding-top: 8px; padding-bottom: 8px; }
+      .bar nav { order: 3; flex-basis: 100%; }
+      .brand, .nav a, .theme { min-height: 44px; }
+      .lead h1 { font-size: 36px; }
+      .lead-note { font-size: 16px; }
+      .month { grid-template-columns: minmax(0, 1fr); }
+      .month dd { font-size: 24px; }
+      .sheet-head { flex-direction: column; padding: 20px 16px 12px; }
+      .nav { flex-wrap: nowrap; overflow-x: auto; }
+      .classes li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; }
+      .when b { display: inline; font-size: 20px; }
+      .when span { display: inline; margin-left: 8px; }
       .status { grid-column: auto; }
-      .status a { padding: 12px 0; }
+      .status .button { min-height: 44px; }
       .chart-wrap { padding: 0 8px 16px; }
+      .chart-read { margin: 0 16px; }
       .chart-axis { font-size: 24px; }
-      .chart-key { font-size: 26px; }
+      .chart-key { font-size: 28px; }
+      .kiln-figure, .kiln-caption { padding-left: 16px; padding-right: 16px; }
+      .later { margin: 16px 16px 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
@@ -222,110 +234,142 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="shell">
-    <nav class="side" aria-label="Main">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <symbol id="pot" viewBox="0 0 16 20"><path d="M5 1h6v2.2l-.8.8C13 5.4 15 8 15 11.4 15 15.8 11.9 19 8 19S1 15.8 1 11.4C1 8 3 5.4 5.8 4L5 3.2z"/></symbol>
+  </svg>
+
+  <header class="bar">
+    <div class="wrap">
       <a class="brand" href="#main">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10l-1.5 5a6 6 0 0 1 1.5 4 5 5 0 0 1-10 0 6 6 0 0 1 1.5-4z"/><path d="M5 20h14"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v2.5l-1 1c3 1.6 5 4.3 5 7.6C20 18.5 16.4 22 12 22s-8-3.5-8-7.9c0-3.3 2-6 5-7.6l-1-1z"/><path d="M7.5 12.5c3 1.4 6 1.4 9 0"/></svg>
         Clayroom
       </a>
-      <ul class="nav">
-        <li><a href="#main" aria-current="page">Bookings</a></li>
-        <li><a href="#classes">Classes</a></li>
-        <li><a href="#kiln">Kiln</a></li>
-        <li><a href="#main">Members <small>142</small></a></li>
-        <li class="nav-rule" role="presentation"></li>
-        <li><a href="#main">Rooms</a></li>
-        <li><a href="#main">Settings</a></li>
-      </ul>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="#main" aria-current="page">This week</a></li>
+          <li><a href="#classes">Classes</a></li>
+          <li><a href="#kiln">Kiln</a></li>
+          <li><a href="#main">Members <small>142</small></a></li>
+        </ul>
+      </nav>
       <button class="theme" type="button" role="switch" aria-checked="false" data-theme-toggle hidden>
         <span class="theme-track" aria-hidden="true"><span class="theme-knob"></span></span>
         Dark theme
       </button>
-    </nav>
+    </div>
+  </header>
 
-    <main class="main" id="main">
-      <header class="head">
-        <div>
-          <h1>December bookings</h1>
-          <p class="summary"><b>214 booked</b> so far, 18 more than this point in November. <b>AED 38,520</b> taken, <b>86%</b> of seats filled, and <b>23 people</b> waiting for a place.</p>
-        </div>
-        <div class="head-actions">
+  <main id="main" class="wrap">
+    <section class="lead" aria-labelledby="lead-title">
+      <div>
+        <h1 id="lead-title">Two classes are full and 8 people are waiting</h1>
+        <p class="lead-note">Saturday's wheel throwing and Tuesday's kiln night, 12 to 18 December. A second date for each would seat most of the waiting list before the holidays.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#classes">Add second dates</a>
           <a class="button" href="#classes">Export CSV</a>
-          <a class="button button-primary" href="#classes">Add a class</a>
         </div>
-      </header>
+      </div>
+      <dl class="month" aria-label="December so far">
+        <div><dt>Bookings in December</dt><dd>214 <span>18 more than this point in November</span></dd></div>
+        <div><dt>Taken in December</dt><dd>AED 38,520</dd></div>
+        <div><dt>Seats filled</dt><dd>86%</dd></div>
+      </dl>
+    </section>
 
-      <section class="sheet" id="classes" aria-labelledby="classes-title">
+    <section class="sheet" id="classes" aria-labelledby="classes-title">
+      <div class="sheet-head">
+        <h2 id="classes-title">This week's classes</h2>
+        <p class="note">Each pot is a seat. Glazed ones are booked.</p>
+      </div>
+      <ul class="classes">
+        <li>
+          <p class="when"><b>Sat 12</b> <span>10:00</span></p>
+          <p class="what"><b>Wheel throwing basics</b> <span class="who">With Athul, 2 hours</span></p>
+          <div class="seats">
+            <svg class="pots" viewBox="0 0 160 20" role="img" aria-label="8 of 8 seats booked"><use class="pot-on" href="#pot" x="0" width="16" height="20"/><use class="pot-on" href="#pot" x="20" width="16" height="20"/><use class="pot-on" href="#pot" x="40" width="16" height="20"/><use class="pot-on" href="#pot" x="60" width="16" height="20"/><use class="pot-on" href="#pot" x="80" width="16" height="20"/><use class="pot-on" href="#pot" x="100" width="16" height="20"/><use class="pot-on" href="#pot" x="120" width="16" height="20"/><use class="pot-on" href="#pot" x="140" width="16" height="20"/></svg>
+            <span class="count">8 of 8 seats</span>
+          </div>
+          <div class="status"><span class="status-full">Full, 5 waiting</span><a class="button" href="#classes">Add a date</a></div>
+        </li>
+        <li>
+          <p class="when"><b>Sat 12</b> <span>14:00</span></p>
+          <p class="what"><b>Glazing workshop</b> <span class="who">With Jacob, 3 hours</span></p>
+          <div class="seats">
+            <svg class="pots" viewBox="0 0 160 20" role="img" aria-label="6 of 8 seats booked"><use class="pot-on" href="#pot" x="0" width="16" height="20"/><use class="pot-on" href="#pot" x="20" width="16" height="20"/><use class="pot-on" href="#pot" x="40" width="16" height="20"/><use class="pot-on" href="#pot" x="60" width="16" height="20"/><use class="pot-on" href="#pot" x="80" width="16" height="20"/><use class="pot-on" href="#pot" x="100" width="16" height="20"/><use class="pot-off" href="#pot" x="120" width="16" height="20"/><use class="pot-off" href="#pot" x="140" width="16" height="20"/></svg>
+            <span class="count">6 of 8 seats</span>
+          </div>
+          <div class="status"><span>2 seats left</span></div>
+        </li>
+        <li>
+          <p class="when"><b>Sun 13</b> <span>11:00</span></p>
+          <p class="what"><b>Hand building for kids</b> <span class="who">With Jacob, ages 6 to 11</span></p>
+          <div class="seats">
+            <svg class="pots" viewBox="0 0 200 20" role="img" aria-label="5 of 10 seats booked"><use class="pot-on" href="#pot" x="0" width="16" height="20"/><use class="pot-on" href="#pot" x="20" width="16" height="20"/><use class="pot-on" href="#pot" x="40" width="16" height="20"/><use class="pot-on" href="#pot" x="60" width="16" height="20"/><use class="pot-on" href="#pot" x="80" width="16" height="20"/><use class="pot-off" href="#pot" x="100" width="16" height="20"/><use class="pot-off" href="#pot" x="120" width="16" height="20"/><use class="pot-off" href="#pot" x="140" width="16" height="20"/><use class="pot-off" href="#pot" x="160" width="16" height="20"/><use class="pot-off" href="#pot" x="180" width="16" height="20"/></svg>
+            <span class="count">5 of 10 seats</span>
+          </div>
+          <div class="status"><span>5 seats left</span></div>
+        </li>
+        <li>
+          <p class="when"><b>Tue 15</b> <span>18:30</span></p>
+          <p class="what"><b>Kiln firing night</b> <span class="who">With Athul, evening</span></p>
+          <div class="seats">
+            <svg class="pots" viewBox="0 0 240 20" role="img" aria-label="12 of 12 seats booked"><use class="pot-on" href="#pot" x="0" width="16" height="20"/><use class="pot-on" href="#pot" x="20" width="16" height="20"/><use class="pot-on" href="#pot" x="40" width="16" height="20"/><use class="pot-on" href="#pot" x="60" width="16" height="20"/><use class="pot-on" href="#pot" x="80" width="16" height="20"/><use class="pot-on" href="#pot" x="100" width="16" height="20"/><use class="pot-on" href="#pot" x="120" width="16" height="20"/><use class="pot-on" href="#pot" x="140" width="16" height="20"/><use class="pot-on" href="#pot" x="160" width="16" height="20"/><use class="pot-on" href="#pot" x="180" width="16" height="20"/><use class="pot-on" href="#pot" x="200" width="16" height="20"/><use class="pot-on" href="#pot" x="220" width="16" height="20"/></svg>
+            <span class="count">12 of 12 seats</span>
+          </div>
+          <div class="status"><span class="status-full">Full, 3 waiting</span><a class="button" href="#classes">Add a date</a></div>
+        </li>
+      </ul>
+    </section>
+
+    <div class="pair">
+      <section class="sheet trend" aria-labelledby="chart-title">
         <div class="sheet-head">
-          <h2 id="classes-title">This week's classes</h2>
-          <p class="note">Two are full with people waiting</p>
+          <h2 id="chart-title">Bookings per week</h2>
+          <p class="note">Last eight weeks, against the same weeks in 2025</p>
         </div>
-        <ul class="classes">
-          <li>
-            <p class="when"><b>Sat 12 Dec</b> <span>10:00</span></p>
-            <p class="what"><b>Wheel throwing basics</b> <span class="who">with Athul</span></p>
-            <p class="seats"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="count">8 of 8 seats</span></p>
-            <p class="status status-full">Full, 5 waiting <a href="#classes">Add a second date</a></p>
-          </li>
-          <li>
-            <p class="when"><b>Sat 12 Dec</b> <span>14:00</span></p>
-            <p class="what"><b>Glazing workshop</b> <span class="who">with Jacob</span></p>
-            <p class="seats"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="count">6 of 8 seats</span></p>
-            <p class="status">2 seats open</p>
-          </li>
-          <li>
-            <p class="when"><b>Sun 13 Dec</b> <span>11:00</span></p>
-            <p class="what"><b>Hand building for kids</b> <span class="who">with Jacob</span></p>
-            <p class="seats"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="count">5 of 10 seats</span></p>
-            <p class="status">5 seats open</p>
-          </li>
-          <li>
-            <p class="when"><b>Tue 15 Dec</b> <span>18:30</span></p>
-            <p class="what"><b>Kiln firing night</b> <span class="who">with Athul</span></p>
-            <p class="seats"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="count">12 of 12 seats</span></p>
-            <p class="status status-full">Full, 3 waiting <a href="#classes">Add a second date</a></p>
-          </li>
-        </ul>
+        <div class="chart-wrap">
+          <svg class="chart" viewBox="0 0 740 330" role="img" aria-label="Line chart. Weekly bookings rose from 42 to 66 over eight weeks, above 2025 in every week.">
+            <g class="chart-grid"><path d="M40 280H700M40 210H700M40 140H700M40 70H700"/></g>
+            <g class="chart-axis" text-anchor="end"><text x="28" y="285">30</text><text x="28" y="215">40</text><text x="28" y="145">50</text><text x="28" y="75">60</text></g>
+            <g class="chart-axis" text-anchor="middle"><text x="40" y="314">19 Oct</text><text x="228.6" y="314">2 Nov</text><text x="417.1" y="314">16 Nov</text><text x="605.7" y="314">30 Nov</text></g>
+            <polygon class="chart-area" points="40,280 40,196 134.3,154 228.6,175 322.9,119 417.1,84 511.4,63 605.7,91 700,28 700,280"/>
+            <polyline class="chart-last" points="40,224 134.3,210 228.6,182 322.9,203 417.1,161 511.4,140 605.7,126 700,147"/>
+            <polyline class="chart-this" points="40,196 134.3,154 228.6,175 322.9,119 417.1,84 511.4,63 605.7,91 700,28"/>
+            <circle class="chart-dot" cx="700" cy="28" r="6"/>
+            <text class="chart-key" x="684" y="22" text-anchor="end">66 this week</text>
+            <text class="chart-key" x="700" y="176" text-anchor="end">49 a year ago</text>
+          </svg>
+        </div>
+        <p class="chart-read"><b>Ahead of last year in all eight weeks,</b> by about 9 bookings a week. Saturday classes fill first, so a second date works best there.</p>
       </section>
 
-      <div class="sheet split">
-        <section aria-labelledby="chart-title">
-          <div class="sheet-head">
-            <h2 id="chart-title">Bookings per week</h2>
-            <p class="note">Last eight weeks against the same weeks in 2025</p>
-          </div>
-          <div class="chart-wrap">
-            <svg class="chart" viewBox="0 0 740 270" role="img" aria-label="Line chart. Weekly bookings rose from 42 to 66 over eight weeks, above 2025 in every week.">
-              <g class="chart-grid"><path d="M40 220H700M40 165H700M40 110H700M40 55H700"/></g>
-              <g class="chart-axis" text-anchor="end"><text x="30" y="224">30</text><text x="30" y="169">40</text><text x="30" y="114">50</text><text x="30" y="59">60</text></g>
-              <g class="chart-axis" text-anchor="middle"><text x="40" y="248">19 Oct</text><text x="228.6" y="248">2 Nov</text><text x="417.1" y="248">16 Nov</text><text x="605.7" y="248">30 Nov</text></g>
-              <polyline class="chart-last" points="40,176 134.3,165 228.6,143 322.9,159.5 417.1,126.5 511.4,110 605.7,99 700,115.5"/>
-              <polyline class="chart-this" points="40,154 134.3,121 228.6,137.5 322.9,93.5 417.1,66 511.4,49.5 605.7,71.5 700,22"/>
-              <circle class="chart-dot" cx="700" cy="22" r="5"/>
-              <text class="chart-key" x="686" y="18" text-anchor="end">66 this year</text>
-              <text class="chart-key" x="700" y="140" text-anchor="end">49 in 2025</text>
-            </svg>
-          </div>
-        </section>
-
-        <section class="kiln" id="kiln" aria-labelledby="kiln-title">
+      <section class="sheet kiln" id="kiln" aria-labelledby="kiln-title">
+        <div class="sheet-head">
           <h2 id="kiln-title">Kiln 1</h2>
-          <p class="note">Bisque firing to cone 06, Wed 9 Dec at 18:00</p>
-          <div class="shelves" role="img" aria-label="14 of 16 shelves booked">
-            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
-            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
-            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
-            <i class="on"></i><i class="on"></i><i></i><i></i>
-          </div>
-          <p class="note">14 of 16 shelves booked, 2 free</p>
-          <ul class="later">
-            <li><p><b>Glaze, cone 6</b> <span>Fri 11 Dec, 09:00</span></p><em>Full</em></li>
-            <li><p><b>Glaze, cone 10</b> <span>Mon 14 Dec, 09:00</span></p><em>9 of 16 shelves</em></li>
-          </ul>
-        </section>
-      </div>
-    </main>
-  </div>
+          <p class="note">Bisque to cone 06, Wed 16 at 18:00</p>
+        </div>
+        <div class="kiln-figure">
+          <svg viewBox="0 0 300 236" role="img" aria-label="Kiln 1 in section: four shelves of four places, 14 places booked and 2 free on the top shelf">
+            <path class="kiln-wall" d="M16 220V76C16 42 82 16 150 16s134 26 134 60v144z"/>
+            <g class="kiln-post"><path d="M44 92v124M256 92v124"/></g>
+            <g class="kiln-shelf"><path d="M36 92h228M36 136h228M36 180h228M36 220h228"/></g>
+            <g class="pot-on">
+              <use href="#pot" x="58" y="148" width="26" height="32"/><use href="#pot" x="114" y="148" width="26" height="32"/><use href="#pot" x="170" y="148" width="26" height="32"/><use href="#pot" x="222" y="148" width="26" height="32"/>
+              <use href="#pot" x="58" y="188" width="26" height="32"/><use href="#pot" x="114" y="188" width="26" height="32"/><use href="#pot" x="170" y="188" width="26" height="32"/><use href="#pot" x="222" y="188" width="26" height="32"/>
+              <use href="#pot" x="58" y="104" width="26" height="32"/><use href="#pot" x="114" y="104" width="26" height="32"/><use href="#pot" x="170" y="104" width="26" height="32"/><use href="#pot" x="222" y="104" width="26" height="32"/>
+              <use href="#pot" x="58" y="60" width="26" height="32"/><use href="#pot" x="114" y="60" width="26" height="32"/>
+            </g>
+            <g class="kiln-free"><use href="#pot" x="170" y="60" width="26" height="32"/><use href="#pot" x="222" y="60" width="26" height="32"/></g>
+          </svg>
+        </div>
+        <p class="kiln-caption">14 of 16 places booked. Two free on the top shelf.</p>
+        <ul class="later">
+          <li><p><b>Glaze, cone 6</b> <span>Fri 18, 09:00</span></p><em>Full</em></li>
+          <li><p><b>Glaze, cone 10</b> <span>Mon 21, 09:00</span></p><em>9 of 16 places</em></li>
+        </ul>
+      </section>
+    </div>
+  </main>
   <script>
     // The switch appears only when scripts run. Without them the page follows the system theme.
     (function () {

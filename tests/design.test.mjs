@@ -154,8 +154,8 @@ test("compare: describes where the change is", () => {
 test("shadow: one light above, longer and softer with height", () => {
   assert.deepEqual(parseHex("#fff"), [255, 255, 255]);
   assert.throws(() => parseHex("red"));
-  assert.ok(isDark(parseHex("#121614")) && !isDark(parseHex("#eef1ee")));
-  for (const background of ["#eef1ee", "#ffffff", "#f6efe4", "#121614", "#000000", "#1b1530"]) {
+  assert.ok(isDark(parseHex("#0e1320")) && !isDark(parseHex("#eef1f5")));
+  for (const background of ["#eef1f5", "#ffffff", "#f6efe4", "#0e1320", "#000000", "#1b1530"]) {
     let last = { y: 0, blur: 0 };
     for (let level = 1; level <= HEIGHTS.length; level++) {
       const all = layers(level, background);
@@ -172,13 +172,13 @@ test("shadow: one light above, longer and softer with height", () => {
 });
 
 test("shadow: tinted from the background, never a glow, stronger in the dark", () => {
-  for (const background of ["#eef1ee", "#f6efe4", "#e8e4ff", "#ffe4e6", "#121614", "#1b1530"]) {
+  for (const background of ["#eef1f5", "#f6efe4", "#e8e4ff", "#ffe4e6", "#0e1320", "#1b1530"]) {
     const [r, g, b] = shadowColor(background);
     assert.ok(Math.max(r, g, b) <= 40, `${background}: shadow color is dark`);
     assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 20, `${background}: shadow color is close to neutral`);
   }
-  assert.ok(layers(3, "#121614")[1].alpha > layers(3, "#eef1ee")[1].alpha * 4);
-  const e = { light: edges("#eef1ee"), dark: edges("#121614") };
+  assert.ok(layers(3, "#0e1320")[1].alpha > layers(3, "#eef1f5")[1].alpha * 4);
+  const e = { light: edges("#eef1f5"), dark: edges("#0e1320") };
   assert.match(e.light.edge, /^inset 0 1px 0 rgb\(255 255 255 \/ 0\.9\)$/);
   assert.match(e.dark.edge, /^inset 0 1px 0 rgb\(255 255 255 \/ 0\.06\)$/);
   for (const theme of [e.light, e.dark]) {
@@ -188,21 +188,21 @@ test("shadow: tinted from the background, never a glow, stronger in the dark", (
 });
 
 test("shadow: the printed CSS is complete and passes the slop scanner", () => {
-  const t = tokens("#eef1ee", 3);
+  const t = tokens("#eef1f5", 3);
   assert.deepEqual(Object.keys(t), ["color-scheme", "--shadow-1", "--shadow-2", "--shadow-3", "--edge", "--recess", "--control"]);
   assert.equal(t["color-scheme"], "light");
-  assert.equal(tokens("#121614")["color-scheme"], "dark");
-  const css = shadowCss("#eef1ee", "#121614");
+  assert.equal(tokens("#0e1320")["color-scheme"], "dark");
+  const css = shadowCss("#eef1f5", "#0e1320");
   assert.ok(css.includes(":root {") && css.includes("@media (prefers-color-scheme: dark)") && css.includes(':root[data-theme="dark"] {'));
   assert.equal((css.match(/--shadow-4:/g) || []).length, 3);
-  assert.ok(!shadowCss("#eef1ee").includes("prefers-color-scheme"));
+  assert.ok(!shadowCss("#eef1f5").includes("prefers-color-scheme"));
   assert.deepEqual(slopScan(css + ".card { box-shadow: var(--edge), var(--shadow-3); }", "tokens.css"), []);
 });
 
 test("shadow: the demo page uses the generated values", () => {
   const demo = fs.readFileSync(path.join(root, "examples/after.html"), "utf8");
-  for (const [background, level] of [["#eef1ee", 3], ["#121614", 3], ["#eef1ee", 1], ["#121614", 1]]) assert.ok(demo.includes(shadow(level, background)), `after.html is missing shadow ${level} for ${background}`);
-  for (const background of ["#eef1ee", "#121614"]) for (const value of Object.values(edges(background))) assert.ok(demo.includes(value), `after.html is missing ${value}`);
+  for (const [background, level] of [["#eef1f5", 3], ["#0e1320", 3], ["#eef1f5", 1], ["#0e1320", 1]]) assert.ok(demo.includes(shadow(level, background)), `after.html is missing shadow ${level} for ${background}`);
+  for (const background of ["#eef1f5", "#0e1320"]) for (const value of Object.values(edges(background))) assert.ok(demo.includes(value), `after.html is missing ${value}`);
 });
 
 // Builds stacked blocks: each gap is the margin between blocks, padding sits inside each block.
