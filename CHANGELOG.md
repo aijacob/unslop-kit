@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1, 11 December 2026
 
 - **`slop-scan` read `.3s` as 3 seconds.** A duration with no leading zero matched from the digit, so `.3s` became `3s` and set off `slow-transition` on ordinary 300ms transitions. Durations are now read whole, in `slop-scan` and in the `ui-design-system` inventory.
 - **`--json` output was cut off at 64 KB when piped.** The scripts called `process.exit()` before a slow reader had drained stdout. Every script that prints a report now sets the exit code and waits for stdout to drain: `slop-scan`, `gate`, `eyes`, `compare`, `shots`, `preserve`, `seo-scan`, `secret-scan`, `headers`, `contrast` and the hook.
