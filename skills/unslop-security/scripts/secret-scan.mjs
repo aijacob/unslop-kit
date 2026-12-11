@@ -199,7 +199,9 @@ function main(argv) {
     const n = (s) => findings.filter((f) => f.severity === s).length;
     console.log(`${findings.length ? "\n" : ""}${plural(findings.length, "finding")} in ${plural(files, "file")}: ${n("high")} high, ${n("medium")} medium, ${n("low")} low`);
   }
-  process.exit(findings.some((f) => f.severity === "high") ? 1 : 0);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = findings.some((f) => f.severity === "high") ? 1 : 0;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

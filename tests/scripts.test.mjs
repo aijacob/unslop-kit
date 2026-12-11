@@ -81,3 +81,8 @@ test("package-skills writes a valid zip", () => {
   fs.writeFileSync(tmp, buf);
   fs.rmSync(tmp);
 });
+
+test("extract reads durations without a leading zero", () => {
+  const inv = inventory([["s.css", ".a{transition:opacity .3s ease-out}\n.b{transition:transform .3s ease-out}\n.c{animation:spin 1.5s ease-in-out}"]]);
+  assert.deepEqual(inv.durations.map((d) => d.value).sort(), [".3s", "1.5s"]);
+});

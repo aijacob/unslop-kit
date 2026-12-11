@@ -103,7 +103,9 @@ function main(argv) {
     const marks = Object.entries(r).filter(([k]) => k.startsWith("AA")).map(([k, v]) => `${v ? "pass" : "FAIL"} ${k}`).join(" | ");
     console.log(`${r.fg} on ${r.bg}: ${r.ratio.toFixed(2)}:1  ${marks}`);
   }
-  process.exit(results.every((r) => r["AA text"]) ? 0 : 1);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = results.every((r) => r["AA text"]) ? 0 : 1;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

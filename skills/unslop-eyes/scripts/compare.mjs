@@ -131,7 +131,9 @@ async function main(argv) {
     if (summary.box) console.log(`Changed area: ${summary.box.w} by ${summary.box.h}px at ${summary.box.x}, ${summary.box.y}`);
     console.log(`Diff image: ${outFile} (changed pixels in red over a faded copy of the second image)`);
   }
-  process.exit(max !== null && summary.changedPercent > max ? 1 : 0);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = max !== null && summary.changedPercent > max ? 1 : 0;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

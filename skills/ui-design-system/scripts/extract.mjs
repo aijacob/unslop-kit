@@ -70,7 +70,7 @@ export function inventory(sources) {
     for (const v of decl("border-radius")) count(radii, v, file);
     for (const v of decl("box-shadow")) if (v !== "none") count(shadows, v, file);
     for (const v of [...decl("transition"), ...decl("transition-duration"), ...decl("animation"), ...decl("animation-duration")]) {
-      for (const d of v.match(/\b[\d.]+m?s\b/g) || []) count(durations, d, file);
+      for (const d of v.match(/(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)m?s\b/g) || []) count(durations, d, file);
       for (const e of v.match(/cubic-bezier\([^)]*\)|\bease(-in-out|-in|-out)?\b|\blinear\b/g) || []) count(easings, e, file);
     }
     for (const m of text.matchAll(/(--[\w-]+)\s*:\s*([^;}\n]+)/g)) count(vars, `${m[1]}: ${m[2].trim()}`, file);

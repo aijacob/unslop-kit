@@ -111,7 +111,7 @@ export const CHECKS = [
   { id: "linear-easing", level: "warn", what: "linear timing on a transition, which feels mechanical", fix: "Use an ease-out curve on transitions. Keep linear for spinners, marquees and progress bars",
     decl: (p, v) => /^transition(-timing-function)?$/.test(p) && /(^|[\s,])linear(?!\s*\()\b/.test(v), line: (l) => /\bease-linear\b/.test(l) && /\btransition(-\w+)?\b/.test(l) && !/\banimate-/.test(l) },
   { id: "slow-transition", level: "warn", what: "Transition longer than half a second", fix: "Keep feedback near 150ms and larger changes under 300ms",
-    decl: (p, v) => /^transition(-duration)?$/.test(p) && (v.match(/\b[\d.]+m?s\b/g) || []).some((d) => seconds(d) > 0.5) },
+    decl: (p, v) => /^transition(-duration)?$/.test(p) && (v.match(/(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)m?s\b/g) || []).some((d) => seconds(d) > 0.5) },
   { id: "hover-jump", level: "block", what: "Element grows or jumps on hover", fix: "Change color or surface on hover. Keep movement for presses, and small",
     rule: (sel, body) => {
       if (!/:hover/.test(sel)) return false;
@@ -323,7 +323,9 @@ function main(argv) {
     if (kinds.size) console.log("");
     for (const [check, k] of [...kinds].sort((a, b) => b[1].count - a[1].count)) console.log(`${String(k.count).padStart(3)}  ${check.padEnd(20)} ${k.why}`);
   }
-  process.exit(findings.some((f) => f.level === "block") ? 1 : 0);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = findings.some((f) => f.level === "block") ? 1 : 0;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

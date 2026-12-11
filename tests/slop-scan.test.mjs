@@ -187,3 +187,26 @@ test("save-page: relative urls in a stylesheet are made absolute", () => {
   assert.equal(absolutize("a{background:url('/hero.jpg')}", sheet), 'a{background:url("https://example.com/hero.jpg")}');
   for (const keep of ["url(data:image/png;base64,AAAA)", "url(https://cdn.example.com/a.woff2)", "url(#clip)"]) assert.equal(absolutize(keep, sheet), keep);
 });
+
+test("slop-scan: durations without a leading zero are read as fractions of a second", () => {
+  const slow = (css) => scanText(css, "a.css").filter((f) => f.check === "slow-transition").length;
+  assert.equal(slow(".a { transition: opacity .3s ease-out; }"), 0, ".3s is 300ms");
+  assert.equal(slow(".a { transition: transform 0.2s ease-out, color .25s ease-out; }"), 0);
+  assert.equal(slow(".a { transition: opacity .3s ease-out 1.2s; }"), 1, "a long delay still counts as long");
+  assert.equal(slow(".a { transition-duration: .6s; }"), 1, ".6s is over half a second");
+  assert.equal(slow(".a { transition: opacity 600ms ease-out; }"), 1);
+});
+
+test("slop-scan: --json survives a pipe past 64 KB", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "slop-json-"));
+  try {
+    const rows = Array.from({ length: 600 }, (_, i) => `.x${i} { color: #8b5cf6; background: linear-gradient(90deg, #8b5cf6, #ec4899); }`);
+    fs.writeFileSync(path.join(dir, "big.css"), rows.join("\n"));
+    const scanner = fileURLToPath(new URL("../skills/unslop-pro/scripts/slop-scan.mjs", import.meta.url));
+    const reader = "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>setTimeout(()=>{process.stdout.write(String(JSON.parse(s).length))},0))";
+    const out = execFileSync("bash", ["-c", `node "${scanner}" "${path.join(dir, "big.css")}" --json | (sleep 0.3; node -e "${reader}")`], { encoding: "utf8", maxBuffer: 1 << 26 });
+    assert.equal(Number(out), 600, "every finding comes back as valid JSON");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

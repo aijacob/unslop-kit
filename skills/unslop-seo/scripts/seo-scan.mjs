@@ -134,7 +134,9 @@ function main(argv) {
     const n = (l) => findings.filter((f) => f.level === l).length;
     console.log(`${findings.length ? "\n" : ""}${plural(findings.length, "finding")} in ${plural(files, "file")}: ${plural(n("error"), "error")}, ${plural(n("warn"), "warning")}, ${plural(n("info"), "note")}`);
   }
-  process.exit(findings.some((f) => f.level === "error") ? 1 : 0);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = findings.some((f) => f.level === "error") ? 1 : 0;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

@@ -110,4 +110,6 @@ try {
 }
 writeFileSync(join(out, "report.json"), JSON.stringify({ url, scheme, report }, null, 2));
 console.log(`\nScreenshots and report.json in ${out}`);
-process.exit(report.some((r) => r.problems.length) ? 1 : 0);
+// Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+process.exitCode = report.some((r) => r.problems.length) ? 1 : 0;
+process.stdout.write("", () => process.exit(process.exitCode));

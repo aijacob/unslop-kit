@@ -106,7 +106,9 @@ async function main(argv) {
     const missing = out.results.filter((r) => r.status === "not installed").map((r) => r.id);
     console.log(`\n${out.pass ? "PASS" : "FAIL"}${out.score === null ? "" : `  score ${out.score}/100`}${missing.length ? `  (not checked: ${missing.join(", ")})` : ""}`);
   }
-  process.exit(out.pass ? 0 : 1);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = out.pass ? 0 : 1;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

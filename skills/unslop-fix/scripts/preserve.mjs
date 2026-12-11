@@ -119,7 +119,9 @@ function main(argv) {
     console.log(`\n${result.pass ? "PASS" : "FAIL"}  ${result.lost.length} lost, ${result.added.length} added`);
     if (!result.pass) console.log("Put back what was lost, or say in the handover why it had to go and who agreed.");
   }
-  process.exit(result.pass ? 0 : 1);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = result.pass ? 0 : 1;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

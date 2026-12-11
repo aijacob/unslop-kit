@@ -156,7 +156,9 @@ async function main(argv) {
     for (const r of results) console.log(`${r.level.toUpperCase().padEnd(5)} ${r.id.padEnd(20)} ${r.detail}${r.fix && r.level !== "pass" ? `\n${" ".repeat(27)}Fix: ${r.fix}` : ""}`);
     console.log(`\n${count("pass")} passed, ${count("warn")} warnings, ${count("fail")} failed`);
   }
-  process.exit(count("fail") ? 1 : 0);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = count("fail") ? 1 : 0;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

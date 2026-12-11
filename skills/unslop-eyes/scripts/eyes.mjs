@@ -1025,7 +1025,9 @@ async function main(argv) {
     console.log(`\nScreenshots, report.md and report.json are in ${out}`);
     console.log(`Open the .marked.png files to see where each numbered finding is.`);
   }
-  process.exit(report.pass ? 0 : 1);
+  // Let piped output drain before exiting, or large --json output is cut off at 64 KB.
+  process.exitCode = report.pass ? 0 : 1;
+  process.stdout.write("", () => process.exit(process.exitCode));
 }
 
 const self = fileURLToPath(import.meta.url);

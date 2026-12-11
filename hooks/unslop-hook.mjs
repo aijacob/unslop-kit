@@ -97,4 +97,7 @@ async function main(mode) {
 }
 
 const self = fileURLToPath(import.meta.url);
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(self)) process.exit(await main(process.argv[2]));
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(self)) {
+  process.exitCode = await main(process.argv[2]);
+  process.stdout.write("", () => process.exit(process.exitCode));
+}

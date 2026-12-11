@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **`slop-scan` read `.3s` as 3 seconds.** A duration with no leading zero matched from the digit, so `.3s` became `3s` and set off `slow-transition` on ordinary 300ms transitions. Durations are now read whole, in `slop-scan` and in the `ui-design-system` inventory.
+- **`--json` output was cut off at 64 KB when piped.** The scripts called `process.exit()` before a slow reader had drained stdout. Every script that prints a report now sets the exit code and waits for stdout to drain: `slop-scan`, `gate`, `eyes`, `compare`, `shots`, `preserve`, `seo-scan`, `secret-scan`, `headers`, `contrast` and the hook.
+- The release workflow uploads to a release that already exists, so a release published on GitHub first no longer fails the build.
+
 ## 1.2.0, 10 December 2026
 
 The eyes of a designer, and a kit that checks its own work while it runs.
