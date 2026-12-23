@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop Eyes
@@ -14,6 +14,8 @@ metadata:
 Part of unslop-kit by Athul Iyju Jacob. Code tells you what was written. Only the rendered page tells you what people see: the text that turned out gray on gray, the button that wraps on a phone, the table that pushes the page sideways. This skill looks at the page the way a person would, measures it the way a person cannot, and hands back pictures you can read.
 
 Use it twice on every UI job: before you change anything, and after.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -26,12 +28,12 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 
 ## Run it
 
-1. **Open the page.** `node <skill folder>/scripts/eyes.mjs <url-or-file> --out eyes`. Add `--dark` for the dark theme, `--widths 360,1280` for other widths, `--strict` to fail on slop as well as on broken things, `--states` to press every control, `--stress` to try real-world content. It needs Playwright in the folder you run it from: `npm install -D playwright`, then `npx playwright install chromium`. For a project that needs a dev server, start the server first and pass its localhost URL.
+1. **Open the page.** `node "${CLAUDE_SKILL_DIR}/scripts/eyes.mjs" <url-or-file> --out eyes`. Add `--dark` for the dark theme, `--widths 360,1280` for other widths, `--strict` to fail on slop as well as on broken things, `--states` to press every control, `--stress` to try real-world content. It needs Playwright in the folder you run it from: `npm install -D playwright`, then `npx playwright install chromium`. For a project that needs a dev server, start the server first and pass its localhost URL.
 2. **Read the report.** `eyes/report.md` lists every finding per width with a number, a level, the measured value, where it is and how to fix it. `eyes/report.json` has the same as data.
 3. **Look at the pictures.** Open each `eyes/<width>.marked.png` with your image-reading tool. Every numbered box matches a row in the report: red is broken, amber is slop, blue is a note. Then open the designer views below and the plain `eyes/<width>.png`, and look at the page as a whole.
 4. **Judge what the script cannot.** Go through the list under Look for yourself.
 5. **Fix**, or hand the findings to the skill that owns them (with `unslop-fix` installed, it runs the whole loop).
-6. **Look again.** Rerun eyes into a second folder, then prove what changed: `node <skill folder>/scripts/compare.mjs eyes/1440.png eyes-after/1440.png --out eyes-after/diff.png`. The diff image shows changed pixels in red. Check that everything outside the area you meant to change is untouched.
+6. **Look again.** Rerun eyes into a second folder, then prove what changed: `node "${CLAUDE_SKILL_DIR}/scripts/compare.mjs" eyes/1440.png eyes-after/1440.png --out eyes-after/diff.png`. The diff image shows changed pixels in red. Check that everything outside the area you meant to change is untouched.
 
 If the browser cannot be installed where you are working, say so plainly. Do not describe a page you have not seen. Fall back to reading the code, and name that as a limit in the report.
 

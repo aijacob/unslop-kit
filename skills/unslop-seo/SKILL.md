@@ -1,12 +1,13 @@
 ---
 name: unslop-seo
 description: Checks and fixes on-page SEO and readiness for AI search on a page, site or Elementor block, covering titles, descriptions, headings, links, image alt text, canonical and Open Graph tags, structured data, sitemaps, multilingual tags and answer-first content, with an HTML scanner. Use when the user asks for an SEO check, audit or fix, meta tags, schema markup, better ranking or visibility in AI answers, or when generated pages ship with a title of "Home", no description, several h1s, "click here" links or keyword-stuffed copy.
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/seo-scan.mjs" *)
 license: CC-BY-4.0 (texts) and MIT (scripts)
 metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop SEO
@@ -14,6 +15,8 @@ metadata:
 Part of unslop-kit by Athul Iyju Jacob. Generated pages are often invisible to search: the title says "Home", there is no description, three headings claim to be the h1, and the copy repeats a keyword until it reads like spam. This skill fixes the page so a search engine, an AI assistant and a person all understand what it is and why it deserves the click.
 
 It works on what is on the page. It does not promise rankings, and it never invents reviews, ratings, statistics or awards for markup or copy.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -26,7 +29,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 
 ## Run it
 
-1. **Scan.** `node <skill folder>/scripts/seo-scan.mjs <file-or-folder>` checks every HTML file for the items under On the page, with file and line. Full pages get document checks; fragments such as Elementor blocks get content checks only. For a live site with no code, save the page first (with `unslop-pro`, its `save-page.mjs`).
+1. **Scan.** `node "${CLAUDE_SKILL_DIR}/scripts/seo-scan.mjs" <file-or-folder>` checks every HTML file for the items under On the page, with file and line. Full pages get document checks; fragments such as Elementor blocks get content checks only. For a live site with no code, save the page first (with `unslop-pro`, its `save-page.mjs`).
 2. **Read the page as a searcher.** What question does it answer? Is the answer in the first screen? Would the title and description earn the click next to nine other results?
 3. **Fix** tags and markup, then propose copy changes. Keep every fact. With `unslop-copy` installed, use it for the copy.
 4. **Check the site level** (below) when you have access.

@@ -1,17 +1,20 @@
 ---
 name: unslop-a11y
 description: Runs an accessibility pass on a page, component, Elementor block or app screen against WCAG 2.2 AA and fixes what fails, with a bundled contrast checker. Use when the user asks for an accessibility audit or fix, a11y review, WCAG check, keyboard or screen reader support, contrast check, or when generated UI has low-contrast muted text, removed focus rings, div buttons, placeholder-only labels, tiny tap targets, missing alt text or motion with no reduced-motion fallback.
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/contrast.mjs" *)
 license: CC-BY-4.0 (texts) and MIT (scripts)
 metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop A11y
 
 Part of unslop-kit by Athul Iyju Jacob. Generated UI looks finished and fails the moment someone uses a keyboard, a screen reader, a phone in sunlight or zoom. This pass finds those failures and fixes them without changing the design's intent. The target is WCAG 2.2 level AA.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -26,7 +29,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 
 1. **Render and use it.** Open the page (with `unslop-eyes` installed, its `eyes.mjs` measures rendered contrast, tap targets and focus rings at four widths and marks them on screenshots, and its `--states` sheet shows every control focused, pressed and disabled). Tab through every interactive element without a mouse. Zoom to 200%. Resize to 320px wide. Turn on reduced motion. A screenshot is not enough; the failures here are in behavior.
 2. **Read the markup.** Landmarks, heading order, buttons versus links, labels, alt text, ARIA.
-3. **Measure contrast.** `node <skill folder>/scripts/contrast.mjs "#8a8a8a" "#ffffff"` prints the ratio and which AA and AAA thresholds pass. Pass several pairs at once as `fg/bg` arguments. With `unslop-pro` installed, its `slop-scan.mjs` finds removed focus outlines, clickable divs and tiny text in the code.
+3. **Measure contrast.** `node "${CLAUDE_SKILL_DIR}/scripts/contrast.mjs" "#8a8a8a" "#ffffff"` prints the ratio and which AA and AAA thresholds pass. Pass several pairs at once as `fg/bg` arguments. With `unslop-pro` installed, its `slop-scan.mjs` finds removed focus outlines, clickable divs and tiny text in the code.
 4. **Report** each failure with the WCAG criterion, where it is, and the fix with exact values.
 5. **Fix** in the project's own stack and design system: change the token or shared style, not each instance, when the failure is systemic. Keep the look. A focus ring can be on-brand; it cannot be missing.
 6. **Check again** with the keyboard and the contrast script.

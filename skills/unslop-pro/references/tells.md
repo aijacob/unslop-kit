@@ -4,6 +4,38 @@ What gives a generated interface away, and what to do instead. The scanner finds
 
 A tell is a default that nobody questioned. If the user or the brand chose it, it is a decision, not a tell.
 
+## The newer look
+
+The purple gradient is the old giveaway, and most models now avoid it. What replaced it is calm, pale and tidy, and just as unchosen. A cleanup that ends here has swapped one template for another, so check every after screenshot against this list too.
+
+- **White or cream page, every group in a rounded box with a thin gray line** (`card-kit`, `nested-cards`). Group by space first. Frame only what is lifted, picked up or compared.
+- **An icon in a tinted square at the start of every row or card** (`icon-tile`). Lead with the words, the figure or a real image.
+- **A colored stripe down one edge of a card** (`edge-stripe`). Say the state in words. Stripes belong to quotes, alerts and the current menu item.
+- **A small dot beside every label** (`status-dot`). When the pill already says "Late" in red, the dot is a third signal for the same fact.
+- **One word of the headline in the accent color or in italics** (`accent-word`). One style for the whole heading.
+- **01, 02, 03 over things that are not steps** (`decorative-number`). Numbers only where order matters.
+- **A New or Popular badge that nothing will ever turn off** (`static-badge`). Tie it to a fact or drop it.
+- **Cream with a terracotta accent and a serif headline** (`stock-palette`). Fine for a pottery. For a payroll tool it is borrowed.
+- **Inter or Geist as the only typeface** (`default-font`). Choose for the Tone, or use the system stack.
+- **Muted text that fades into the page** (`faint-text`, `low-contrast`). The third gray step is nearly always under 4.5 to 1. Measure it.
+- **Three figures in a row at the top of every screen,** whether or not anyone came for them. Lead with what the person will act on.
+- **A gray sentence under every title that repeats the title.** Remove it, or say something new.
+- **Wide margins offered as calm.** In a tool, the content people came for should get more of the screen than the frame around it.
+- **Details joined with middle dots** (`dot-meta` in `unslop-copy`). Use a line for each fact, or a comma.
+
+The test for this list: cover the logo and the name. If the screen could be a bank, a gym or a to-do app equally well, it is still a default.
+
+## What the screen claims
+
+These cost trust, and they matter more than any color. Look for them in the code as well as on the screen.
+
+- **A failed load shown as an empty list.** "No orders yet" when the request failed. Give errors their own state, with a way to retry.
+- **A success message before the thing has happened.** "Sent" on click, not on the answer from the server.
+- **A total counted from the first page of results,** or a "live" figure that was cached this morning.
+- **A control that does nothing,** or goes somewhere other than its label says.
+- **A promise the code breaks,** such as "no tracking" beside an analytics script.
+- **A control people use every day, moved or hidden** by a redesign. Never move one without asking.
+
 ## Sameness
 
 - **Everything is the same size.** Cards, sections and headings repeat at one weight, so nothing leads. Rank the content, enlarge what is first, shrink or list what is third.

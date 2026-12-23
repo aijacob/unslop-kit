@@ -37,9 +37,9 @@
        bg #ffffff | surface #f6f6f7 | border rgba(17,17,19,.08)
        text #111113 | text-2 #4a4a50 | muted #6b6b72
        accent #d72638 | accent-text #ffffff
-       type: Inter 14 / 16 / 18 / 24 / 32 / 48, weights 400 500 600
+       type: put the site's own typeface first in both font lists, 14 / 16 / 18 / 24 / 32 / 48, weights 400 500 600
        space: 4 8 12 16 24 32 48 64 96 | radius 8 / 14 | ease cubic-bezier(.22,1,.36,1) 160ms */
-    .athul-feature { background: #ffffff; color: #111113; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; padding: 64px 16px; }
+    .athul-feature { background: #ffffff; color: #111113; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding: 64px 16px; }
     .athul-feature *, .athul-feature *::before, .athul-feature *::after { box-sizing: border-box; }
     .athul-feature-inner { max-width: 1200px; margin: 0 auto; }
     .athul-feature-head { max-width: 640px; margin-bottom: 32px; }
@@ -51,7 +51,7 @@
     .athul-feature-item-title { margin: 0 0 8px; font-size: 18px; line-height: 1.3; font-weight: 500; }
     .athul-feature-item-text { margin: 0; font-size: 16px; line-height: 1.55; color: #4a4a50; }
     .athul-feature-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-    .athul-feature-cta, .athul-feature-more { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 8px; font: 500 16px/1 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: background-color 160ms cubic-bezier(.22,1,.36,1), transform 100ms cubic-bezier(.22,1,.36,1); }
+    .athul-feature-cta, .athul-feature-more { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 8px; font: 500 16px/1 system-ui, -apple-system, "Segoe UI", sans-serif; text-decoration: none; cursor: pointer; transition: background-color 160ms cubic-bezier(.22,1,.36,1), transform 100ms cubic-bezier(.22,1,.36,1); }
     .athul-feature-cta { background: #d72638; color: #ffffff; border: 0; }
     .athul-feature-cta:hover { background: #bf1f30; }
     .athul-feature-more { background: #ffffff; color: #111113; border: 1px solid rgba(17,17,19,.12); }

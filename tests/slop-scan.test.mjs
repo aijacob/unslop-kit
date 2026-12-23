@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { scanText, scan, CHECKS, FILE_CHECKS } from "../skills/unslop-pro/scripts/slop-scan.mjs";
+import { LOOK_CHECKS } from "../skills/unslop-pro/scripts/looks.mjs";
 import { absolutize } from "../skills/unslop-pro/scripts/save-page.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -41,7 +42,8 @@ const TRIGGERS = {
 test("slop-scan: the check list is complete and well formed", () => {
   assert.equal(CHECKS.length, 22);
   assert.equal(FILE_CHECKS.length, 12);
-  const all = [...CHECKS, ...FILE_CHECKS];
+  assert.equal(LOOK_CHECKS.length, 18);
+  const all = [...CHECKS, ...FILE_CHECKS, ...LOOK_CHECKS];
   assert.equal(new Set(all.map((c) => c.id)).size, all.length, "check ids are unique");
   for (const c of all) {
     assert.match(c.id, /^[a-z-]+$/);
@@ -106,7 +108,7 @@ test("slop-scan: natural shadows pass, and a dark theme needs color-scheme", () 
   assert.deepEqual(ids(".a { box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45); }"), [], "layered shadows are fine");
   assert.deepEqual(ids(".a { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }"), [], "a tight contact shadow is fine");
   assert.deepEqual(ids(".a { box-shadow: var(--lift); }"), []);
-  assert.deepEqual(ids(".a { background: #0f1311; color: #000; }"), [], "dark neutrals and black text are fine");
+  assert.deepEqual(ids(".a { background: #0f1311; }\n.b { color: #000; }"), [], "dark neutrals and black text are fine");
   for (const css of ["@media (prefers-color-scheme: dark) { :root { --bg: #111; } }", ':root[data-theme="dark"] { --bg: #111; }', ".dark .card { background: #111; }"]) {
     assert.deepEqual(ids(css), ["no-color-scheme"], css);
   }
@@ -158,7 +160,7 @@ test("slop-scan: command line exit codes and JSON", () => {
       try {
         return { code: 0, out: execFileSync(process.execPath, [cli, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) };
       } catch (e) {
-        return { code: e.status, out: String(e.stdout || "") + String(e.stderr || "") };
+        return { code: e.status, out: String(e.stdout || ""), err: String(e.stderr || "") };
       }
     };
     assert.equal(run([path.join(dir, "good.css")]).code, 0);
@@ -167,8 +169,9 @@ test("slop-scan: command line exit codes and JSON", () => {
     const data = JSON.parse(bad.out);
     assert.equal(data[0].check, "glow");
     assert.equal(data[0].file, "bad.css");
+    assert.match(bad.err, /^Receipt: slop-scan /m, "the receipt stays off stdout when a program reads it");
     assert.equal(run([]).code, 2);
-    assert.ok(run(["--list"]).out.split("\n").filter(Boolean).length >= 34);
+    assert.ok(run(["--list"]).out.split("\n").filter(Boolean).length >= 52);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -176,7 +179,7 @@ test("slop-scan: command line exit codes and JSON", () => {
 
 test("the checks reference matches the scanner", () => {
   const doc = fs.readFileSync(path.join(root, "skills/unslop-pro/references/checks.md"), "utf8");
-  for (const c of [...CHECKS, ...FILE_CHECKS]) {
+  for (const c of [...CHECKS, ...FILE_CHECKS, ...LOOK_CHECKS]) {
     assert.ok(doc.includes(`| \`${c.id}\` | ${c.level === "block" ? "Blocks" : "Warns"} | ${c.what} | ${c.fix} |`), `checks.md is out of date for ${c.id}`);
   }
 });

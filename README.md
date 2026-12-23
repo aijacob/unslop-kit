@@ -21,6 +21,25 @@ By [Athul Iyju Jacob](https://athuliyjujacob.com/) ([@aijacob](https://github.co
 
 <sub>A fictional pottery studio dashboard, built for this README. Both pages are in [examples](examples), and every image here is made by [scripts/make-screenshots.mjs](scripts/make-screenshots.mjs) from real output of the scripts in this repository.</sub>
 
+## The scan always runs, and shows it did
+
+A checklist is easy to nod along to. So `unslop-pro` starts with its scanner, before any opinion, and every scan ends with a receipt that opens the report:
+
+```
+Reads as mostly generated: 9 older tells, 3 newer tells.
+Receipt: slop-scan 1.3.0, 1 file read, 52 checks, 18 blocking, 41 warnings, id 101ed5ad0f
+```
+
+The id is made from the contents of the files, so `--verify` can tell whether a report is about the code you have now. If the scan could not run, the report has to say so first. A folder with nothing to read is reported as nothing read, never as a pass.
+
+It covers both generations of generated design: the purple gradients and glows, and the calm look that replaced them, with a tinted icon tile on every row, a stripe down each card, a dot beside every label, one colored word in the headline and gray text too faint to read. Try it without installing anything:
+
+```sh
+npx github:aijacob/unslop-kit scan ./src
+```
+
+What your brand decided goes in `.unslop/scan.json` with a reason, and [the check list](skills/unslop-pro/references/checks.md) shows how.
+
 ## Light and dark, lit from one side
 
 The fixed demo is one page with two themes. The dark one is not the light one inverted: the side panel is the darkest surface, cards sit one step lighter, the glazes turn paler, and the bars in the chart step back so the current week still leads. Every shadow, edge and recess in both themes comes from one light above the screen, printed by `ui-depth`'s generator from the two background colors.
@@ -85,7 +104,7 @@ The automatic fixes are the ones with a single right answer. Copy, color, layout
 |---|---|
 | [`unslop-eyes`](skills/unslop-eyes) | Looks at the rendered page at four widths like a designer: measures it, marks every finding, ranks what pulls the eye in a squint view, shows every control's states, and stress-tests the layout. Includes a pixel diff for before and after |
 | [`unslop-fix`](skills/unslop-fix) | Runs the see, fix and verify loop until the page is clean, with a checkpoint, safe automatic fixes, a check that no link, field or handler was lost, a fresh-eyes review and proof at the end |
-| [`unslop-pro`](skills/unslop-pro) | The core. Audits a page, project, Elementor block or live URL with a 34-check scanner and a catalog of tells, agrees a short design intent with you, then fixes in eight layers from structure to motion, makes it bolder or quieter, shows three variants with a switcher, or writes a fix list without touching code |
+| [`unslop-pro`](skills/unslop-pro) | The core. Audits a page, project, Elementor block or live URL with a 52-check scanner that always runs first and a catalog of tells, agrees a short design intent with you, then fixes in eight layers from structure to motion, makes it bolder or quieter, shows three variants with a switcher, or writes a fix list without touching code |
 | [`unslop-copy`](skills/unslop-copy) | Finds and rewrites the tells of AI-written copy in pages, ads, emails and posts, keeping every fact |
 | [`unslop-a11y`](skills/unslop-a11y) | An accessibility pass against WCAG 2.2 AA, with a contrast checker |
 | [`unslop-motion`](skills/unslop-motion) | Removes motion that explains nothing and tunes the rest |
@@ -209,6 +228,15 @@ Generic output comes from missing decisions. `unslop-brief` reads what your proj
 npm run gate -- ./site --strict
 ```
 
+To mark design findings on the lines of a pull request, use the action:
+
+```yaml
+- uses: aijacob/unslop-kit@v1.3.0
+  with:
+    path: src
+    fail-on: block # or warn, or never
+```
+
 ![Terminal output of the gate on the slop demo: design, copy and SEO fail, security warns](docs/screenshots/gate-before.png)
 
 ![Terminal output of the gate on the fixed demo: every check passes](docs/screenshots/gate-after.png)
@@ -241,7 +269,7 @@ All scripts need Node.js 20 or newer, have no dependencies and make no network r
 | `npm run autofix -- <path>` | Lists the safe mechanical fixes; `--write` applies them |
 | `npm run preserve -- snapshot <path>` | Records every link, form, field, handler and heading; `check` proves a redesign kept them |
 | `npm run gate -- <path>` | Every scanner, one verdict and a score out of 100 per area. `--strict`, `--only`, `--json` |
-| `npm run slop-scan -- <path>` | The 34-check design slop scanner for CSS and markup |
+| `npm run slop-scan -- <path>` | The 52-check design slop scanner for CSS and markup, with a receipt. `--sarif`, `--github`, `--verify`, `--only`, `--json` |
 | `npm run copy-scan -- <path>` | AI-copy tells with file and line |
 | `npm run secret-scan -- <path>` | Committed secrets and risky code patterns |
 | `npm run headers -- <url>` | Grades security headers and cookie flags. Sends GET requests to that URL |

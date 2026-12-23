@@ -1,17 +1,20 @@
 ---
 name: unslop-copy
 description: Finds and rewrites the tells of AI-written copy in interfaces, landing pages, ads, emails, captions and posts, keeping every fact, price, date and keyword. Use when the user asks to unslop, humanize, tighten or de-AI copy, says text "sounds like ChatGPT", or when copy shows em dashes, "it's not X, it's Y", triads, hype words like elevate, unlock, seamless or supercharge, greeting headlines, emoji bullets, exclamation marks or unsourced claims.
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/copy-scan.mjs" *)
 license: CC-BY-4.0 (texts) and MIT (scripts)
 metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop Copy
 
 Part of unslop-kit by Athul Iyju Jacob. Generated copy fails in patterns a reader spots in one line. This skill finds those patterns, then rewrites the copy so it says something only this product could say, in fewer words, without losing a single fact.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -26,7 +29,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 
 1. **Collect the facts.** Before touching a word, list what the copy must keep: product name, offer, prices with currency, dates, locations, ages, numbers, legal lines, SEO keywords, URLs, phone numbers and names. These survive every rewrite.
 2. **Know the reader and the channel.** Who reads it, where, and what one action they should take. A Meta ad, a hero, an email subject and a button each have different limits (see Channels).
-3. **Scan.** Run `node <skill folder>/scripts/copy-scan.mjs <file-or-folder>` for a first list of tells with line numbers. It reads `.html .md .txt .json .js .jsx .ts .tsx .vue .svelte .php`, skips code where it can, and is a prompt to look, not a verdict. Then read the copy yourself against the tells below. The script cannot judge vagueness.
+3. **Scan.** Run `node "${CLAUDE_SKILL_DIR}/scripts/copy-scan.mjs" <file-or-folder>` for a first list of tells with line numbers. It reads `.html .md .txt .json .js .jsx .ts .tsx .vue .svelte .php`, skips code where it can, and is a prompt to look, not a verdict. Then read the copy yourself against the tells below. The script cannot judge vagueness.
 4. **Report the tells.** One line each: the tell, where it is, the phrase.
 5. **Rewrite.** Apply the rules. Keep the structure of the page unless asked. Show before and after for each changed string, or deliver the full replaced file or block when the user wants deployable output.
 6. **Check.** Every fact from step 1 is still there and unchanged. Nothing new was invented. Run the scan again.

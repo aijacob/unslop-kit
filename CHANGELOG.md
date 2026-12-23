@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0, 23 December 2026
+
+The scanner always runs, and it knows the newer look.
+
+A report from real use said the catalog was useful for a judgment pass and the scanner was not run. Reading the skill the way an agent does showed why: the command sat in step 3 behind a placeholder path, could stop at a permission prompt, and nothing in the report showed whether it had run.
+
+- **The scanner is step 1 of `unslop-pro`,** in every mode, before the catalog is read. The command carries the real path, and in Claude Code it runs without a prompt. The same goes for the read-only scanners of `unslop-copy`, `unslop-gate`, `unslop-seo`, `unslop-perf`, `unslop-security` and `unslop-a11y`.
+- **A receipt.** Every scan ends with one line: version, files read, findings, and an id made from the contents of the files. It opens the report, and `--verify` checks it. If the scan could not run, the report has to say so first, and `references/by-hand.md` gives 15 searches to do instead.
+- **Reading nothing is no longer a pass.** Pointed at a folder with no source it understands, `slop-scan` used to print "0 findings in 0 files" and exit 0. It now says `NOTHING READ` and exits 3, and the gate fails.
+- **Eighteen new checks, 52 in all,** most of them for the calm look that replaced the purple gradient: `edge-stripe`, `status-dot`, `icon-tile`, `accent-word`, `decorative-number`, `static-badge`, `default-accent`, `stock-palette`, `default-font`, `sparkle-icon`, `stock-icons`, `card-kit`, `nested-cards`, `entrance-everywhere`, `count-up`, `animate-layout`, `low-contrast` and `faint-text`. Every one has samples it must catch and close relatives it must leave alone.
+- **It reads more, and better.** Tags that run over several lines, styled components, MDX, Liquid, Twig, ERB, Handlebars, Nunjucks, EJS and Razor. Colors are followed through their variables in hex, rgb, hsl and oklch.
+- **A folder is judged as one project.** A reduced-motion rule in the global styles counts for every component, instead of a warning in each file.
+- **A reading at the end:** mostly generated, mixed or mostly designed, with older and newer tells counted apart.
+- **`.unslop/scan.json`** records what the brand decided: colors, typefaces, folders to skip, and checks to allow, each with a reason. Every run prints what it silenced.
+- **More ways to run it:** `npx github:aijacob/unslop-kit scan <path>`, a GitHub Action that marks findings on a pull request, `--sarif`, `--github`, several paths at once, and pasted code on stdin.
+- **Two new sections in the catalog:** The newer look, and What the screen claims, for failed loads shown as empty lists and success messages that come too early.
+- Fixed: spacing in `em` was judged as if it were pixels, and the Elementor block template named Inter as its typeface.
+
 ## 1.2.1, 11 December 2026
 
 - **`slop-scan` read `.3s` as 3 seconds.** A duration with no leading zero matched from the digit, so `.3s` became `3s` and set off `slow-transition` on ordinary 300ms transitions. Durations are now read whole, in `slop-scan` and in the `ui-design-system` inventory.

@@ -72,7 +72,13 @@ for (const name of skills) {
   });
 
   test(`${name}: scripts named in SKILL.md exist`, () => {
-    for (const m of text.matchAll(/<skill folder>\/([\w./-]+\.mjs)/g)) assert.ok(fs.existsSync(path.join(dir, m[1])), `${m[1]} does not exist`);
+    const named = [...text.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([\w./-]+\.mjs)/g)];
+    for (const m of named) assert.ok(fs.existsSync(path.join(dir, m[1])), `${m[1]} does not exist`);
+    assert.ok(!/<[\w ]*skill folder>/.test(text), "a placeholder path is easy to skip. Use ${CLAUDE_SKILL_DIR}");
+    if (named.length) assert.ok(text.includes("Claude Code fills it in."), "say what the variable stands for, for agents that do not fill it in");
+    // Pre-approved commands are limited to this skill's own scanner, named in full.
+    const allowed = /^allowed-tools: (.+)$/m.exec(text);
+    if (allowed) assert.match(allowed[1], /^Bash\(node "\$\{CLAUDE_SKILL_DIR\}\/scripts\/(slop-scan|copy-scan|gate|seo-scan|perf-scan|secret-scan|contrast)\.mjs" \*\)$/);
   });
 
   test(`${name}: house style`, () => {

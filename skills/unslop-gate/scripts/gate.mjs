@@ -15,7 +15,8 @@ const USAGE = `gate: one pass or fail verdict from every installed unslop-kit sc
   --max N    findings to print per check (default 12)
   exit codes: 0 pass, 1 fail, 2 usage error
 
-  A check whose skill is not installed is reported as "not installed", never as a pass.`;
+  A check whose skill is not installed is reported as "not installed", and one that found no file it
+  can read as "nothing read". Neither is ever a pass, and a run where nothing was read fails.`;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skills = path.resolve(here, "..", "..");
@@ -25,15 +26,15 @@ const COPY_WARN = new Set(["emoji", "title-case", "intensifier", "generic-button
 
 export const CHECKS = [
   { id: "design", skill: "unslop-pro", script: "scripts/slop-scan.mjs",
-    run: (mod, target) => mod.scan(target).findings.map((f) => ({ level: f.level, file: f.file, line: f.line, rule: f.check, message: f.why })) },
+    run: (out) => out.findings.map((f) => ({ level: f.level, file: f.file, line: f.line, rule: f.check, message: f.why })) },
   { id: "copy", skill: "unslop-copy", script: "scripts/copy-scan.mjs",
-    run: (mod, target) => mod.scan(target).findings.map((f) => ({ level: COPY_WARN.has(f.check) ? "warn" : "block", file: f.file, line: f.line, rule: f.check, message: `"${f.match}" ${f.why}` })) },
+    run: (out) => out.findings.map((f) => ({ level: COPY_WARN.has(f.check) ? "warn" : "block", file: f.file, line: f.line, rule: f.check, message: `"${f.match}" ${f.why}` })) },
   { id: "security", skill: "unslop-security", script: "scripts/secret-scan.mjs",
-    run: (mod, target) => mod.scan(target).findings.map((f) => ({ level: f.severity === "high" ? "block" : "warn", file: f.file, line: f.line, rule: f.check, message: f.why })) },
+    run: (out) => out.findings.map((f) => ({ level: f.severity === "high" ? "block" : "warn", file: f.file, line: f.line, rule: f.check, message: f.why })) },
   { id: "seo", skill: "unslop-seo", script: "scripts/seo-scan.mjs",
-    run: (mod, target) => mod.scan(target).findings.filter((f) => f.level !== "info").map((f) => ({ level: f.level === "error" ? "block" : "warn", file: f.file, line: f.line, rule: f.check, message: f.message })) },
+    run: (out) => out.findings.filter((f) => f.level !== "info").map((f) => ({ level: f.level === "error" ? "block" : "warn", file: f.file, line: f.line, rule: f.check, message: f.message })) },
   { id: "perf", skill: "unslop-perf", script: "scripts/perf-scan.mjs",
-    run: (mod, target) => mod.scan(target).findings.filter((f) => f.level !== "info").map((f) => ({ level: "warn", file: f.file, line: f.line, rule: f.check, message: f.message })) },
+    run: (out) => out.findings.filter((f) => f.level !== "info").map((f) => ({ level: "warn", file: f.file, line: f.line, rule: f.check, message: f.message })) },
 ];
 
 // A score out of 100 for one area: a blocking finding costs 15 points, a warning 3.
@@ -51,15 +52,19 @@ export async function runGate(target, { only = null, strict = false, skillsDir =
     }
     try {
       const mod = await import(pathToFileURL(file).href);
-      const findings = check.run(mod, target);
+      const out = mod.scan(target), findings = check.run(out);
+      if (!out.files) {
+        results.push({ id: check.id, skill: check.skill, status: "nothing read", files: 0, findings: [] });
+        continue;
+      }
       const blocks = findings.filter((f) => f.level === "block").length;
       const warns = findings.length - blocks;
-      results.push({ id: check.id, skill: check.skill, status: blocks || (strict && warns) ? "fail" : warns ? "warn" : "pass", blocks, warns, score: score(blocks, warns), findings });
+      results.push({ id: check.id, skill: check.skill, status: blocks || (strict && warns) ? "fail" : warns ? "warn" : "pass", files: out.files, ...(out.receipt ? { receipt: out.receipt } : {}), ...(out.allowed?.length ? { allowed: out.allowed.length } : {}), blocks, warns, score: score(blocks, warns), findings });
     } catch (err) {
       results.push({ id: check.id, skill: check.skill, status: "error", error: err.message, findings: [] });
     }
   }
-  const ran = results.filter((r) => r.status !== "not installed");
+  const ran = results.filter((r) => r.status !== "not installed" && r.status !== "nothing read");
   const pass = ran.length > 0 && ran.every((r) => r.status === "pass" || r.status === "warn");
   const scored = ran.filter((r) => typeof r.score === "number");
   const overall = scored.length ? Math.round(scored.reduce((a, r) => a + r.score, 0) / scored.length) : null;
@@ -92,7 +97,7 @@ async function main(argv) {
   else {
     console.log(`unslop gate: ${target}${strict ? " (strict)" : ""}\n`);
     for (const r of out.results) {
-      const counts = r.status === "not installed" ? `install the ${r.skill} skill to run this check` : r.status === "error" ? r.error : `${r.blocks} blocking, ${r.warns} warning${r.warns === 1 ? "" : "s"}`;
+      const counts = r.status === "not installed" ? `install the ${r.skill} skill to run this check` : r.status === "nothing read" ? "no file here that this check can read" : r.status === "error" ? r.error : `${r.blocks} blocking, ${r.warns} warning${r.warns === 1 ? "" : "s"}, ${r.files} file${r.files === 1 ? "" : "s"} read${r.allowed ? `, ${r.allowed} allowed by .unslop/scan.json` : ""}`;
       const mark = typeof r.score === "number" ? `${String(r.score).padStart(3)}/100  ` : "         ";
       console.log(`${r.status.toUpperCase().padEnd(14)} ${r.id.padEnd(9)} ${mark}${counts}`);
     }
@@ -103,7 +108,8 @@ async function main(argv) {
       for (const f of sorted.slice(0, max)) console.log(`  ${f.level === "block" ? "BLOCK" : "warn "} ${String(f.rule).padEnd(22)} ${f.file}${f.line ? ":" + f.line : ""}  ${brief(f.message)}`);
       if (sorted.length > max) console.log(`  and ${sorted.length - max} more. Run the ${r.skill} scanner for the full list`);
     }
-    const missing = out.results.filter((r) => r.status === "not installed").map((r) => r.id);
+    const missing = out.results.filter((r) => r.status === "not installed" || r.status === "nothing read").map((r) => r.id);
+    if (!out.results.some((r) => r.files)) console.log("\nNothing was read, so there is nothing to pass. Point the gate at the source of the page.");
     console.log(`\n${out.pass ? "PASS" : "FAIL"}${out.score === null ? "" : `  score ${out.score}/100`}${missing.length ? `  (not checked: ${missing.join(", ")})` : ""}`);
   }
   // Let piped output drain before exiting, or large --json output is cut off at 64 KB.

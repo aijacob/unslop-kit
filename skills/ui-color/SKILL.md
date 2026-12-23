@@ -6,12 +6,14 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # UI Color
 
 Part of unslop-kit by Athul Iyju Jacob. Generated interfaces pick colors one element at a time, which is how a screen ends up with eleven grays, a gradient on every surface and text nobody can read. A color system is the opposite: a few roles, each with one value per theme, each checked against the surfaces it sits on. This skill builds that system and applies it.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -25,7 +27,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 ## Run it
 
 1. **Find the real brand color.** From the brief, the logo file or the brand book. A violet-to-blue gradient is not a brand color unless the owner says it is.
-2. **Generate the roles.** `node <skill folder>/scripts/palette.mjs "#a8431f" --tint 0.3` prints CSS custom properties for both themes and a contrast table. `--tint` sets how far the neutrals lean toward the brand hue: 0 to 0.3 for apps, up to 1 for landing pages. `--json` gives data, `--table` the contrast table alone.
+2. **Generate the roles.** `node "${CLAUDE_SKILL_DIR}/scripts/palette.mjs" "#a8431f" --tint 0.3` prints CSS custom properties for both themes and a contrast table. `--tint` sets how far the neutrals lean toward the brand hue: 0 to 0.3 for apps, up to 1 for landing pages. `--json` gives data, `--table` the contrast table alone.
 3. **Adjust by eye, then re-prove.** The generator is a starting point. Change a value if the brand needs it, then check the pair again (with `unslop-a11y`, its contrast script).
 4. **Apply by role.** Replace literal colors in the code with the roles. In projects without CSS variables, write the same literal values everywhere and list them in a comment.
 5. **Look at it rendered** in each theme (with `unslop-eyes`), and fix what the numbers did not catch.

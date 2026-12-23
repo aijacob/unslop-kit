@@ -6,7 +6,7 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop Fix
@@ -14,6 +14,8 @@ metadata:
 Part of unslop-kit by Athul Iyju Jacob. The other skills each fix one kind of problem. This one runs them as a loop: see the page, list everything wrong, fix it in the right order, look again, and stop only when the page passes or a decision needs the owner. It ends with before and after pictures as proof.
 
 "Everything" means everything that can be found and safely fixed. It never means inventing facts, changing what the product is, or touching what the user marked off limits.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -32,13 +34,13 @@ Run at most three rounds. A round that finds nothing new to fix ends the loop.
 
 Make the work reversible before touching anything. In a git project, commit or stash the current state, or work on a new branch. Without git, copy the files you will change. Say where the checkpoint is.
 
-Then record what the page does: `node <skill folder>/scripts/preserve.mjs snapshot <path>`. It writes `.unslop/preserve.json` with every link, form, field, button, id, event handler, accessible label, heading and script. A visual fix may change every class; it may not lose one of these.
+Then record what the page does: `node "${CLAUDE_SKILL_DIR}/scripts/preserve.mjs" snapshot <path>`. It writes `.unslop/preserve.json` with every link, form, field, button, id, event handler, accessible label, heading and script. A visual fix may change every class; it may not lose one of these.
 
 ### 2. See
 
-With `unslop-eyes` installed: `node <eyes skill folder>/scripts/eyes.mjs <url-or-file> --out eyes/before --states --stress`. Open the marked screenshots and the plain ones. Keep this folder; it is the "before" for the final proof.
+With `unslop-eyes` installed: `node "${CLAUDE_SKILL_DIR}/../unslop-eyes/scripts/eyes.mjs" <url-or-file> --out eyes/before --states --stress`. Open the marked screenshots and the plain ones. Keep this folder; it is the "before" for the final proof.
 
-With `unslop-gate` installed: `node <gate skill folder>/scripts/gate.mjs <path>` for the findings a browser cannot see in the page: copy tells, secrets, SEO tags, page weight.
+With `unslop-gate` installed: `node "${CLAUDE_SKILL_DIR}/../unslop-gate/scripts/gate.mjs" <path>` for the findings a browser cannot see in the page: copy tells, secrets, SEO tags, page weight.
 
 If neither is installed, say so and audit by reading the code and the page, naming that as a limit.
 
@@ -55,7 +57,7 @@ Put every finding in one list and sort it into four piles:
 
 ### 4. Fix the mechanical pile
 
-`node <skill folder>/scripts/autofix.mjs <path>` lists what it would change. Read the list, then add `--write` to apply it (`--backup` keeps `.bak` copies). It fixes only:
+`node "${CLAUDE_SKILL_DIR}/scripts/autofix.mjs" <path>` lists what it would change. Read the list, then add `--write` to apply it (`--backup` keeps `.bak` copies). It fixes only:
 
 | Fix | What it does |
 |---|---|
@@ -85,11 +87,11 @@ Fix causes, not symptoms: one token or shared rule, not forty overrides. Never e
 
 ### 6. See again
 
-Rerun the eyes into `eyes/after` and the gate on the changed files. Compare each width: `node <eyes skill folder>/scripts/compare.mjs eyes/before/1440.png eyes/after/1440.png --out eyes/after/diff-1440.png`. Open the diff. Red belongs only where you meant to change something.
+Rerun the eyes into `eyes/after` and the gate on the changed files. Compare each width: `node "${CLAUDE_SKILL_DIR}/../unslop-eyes/scripts/compare.mjs" eyes/before/1440.png eyes/after/1440.png --out eyes/after/diff-1440.png`. Open the diff. Red belongs only where you meant to change something.
 
 - New findings that your own fixes caused are fixed in the same round.
 - If a fix made something worse and you cannot repair it, restore that file from the checkpoint and report it.
-- `node <skill folder>/scripts/preserve.mjs check <path>` must pass. Anything it lists as lost is put back in the same round.
+- `node "${CLAUDE_SKILL_DIR}/scripts/preserve.mjs" check <path>` must pass. Anything it lists as lost is put back in the same round.
 - Findings still open go back to step 3 for the next round.
 
 ### 7. Fresh eyes

@@ -1,17 +1,20 @@
 ---
 name: unslop-perf
 description: Finds and fixes what makes a page slow to load and slow to respond, covering images, fonts, render-blocking CSS and JavaScript, third-party scripts, layout shift, caching and Core Web Vitals, with a static HTML scanner. Use when the user asks to speed up a site, fix Core Web Vitals, LCP, CLS or INP, pass PageSpeed or Lighthouse, or when generated pages ship multi-megabyte hero images, five font families, a script tag per library, layout that jumps or animation libraries loaded for one fade.
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/perf-scan.mjs" *)
 license: CC-BY-4.0 (texts) and MIT (scripts)
 metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop Perf
 
 Part of unslop-kit by Athul Iyju Jacob. Generated pages are heavy by default: a 4 MB hero image, five font families, a library for every effect, and nothing sized, so the page jumps as it loads. Most visitors are on a phone, and a slow first screen loses them before the design is seen. This skill removes weight first and tunes second.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -25,7 +28,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 ## Run it
 
 1. **Measure before changing anything.** Use Lighthouse or PageSpeed Insights on the live page for mobile, and note LCP, CLS, INP, total weight and request count. Field data from real visitors (the Chrome UX Report section of PageSpeed Insights, or Search Console) outranks a lab score when it exists. If you cannot measure from here, say so and work from the code.
-2. **Scan the HTML.** `node <skill folder>/scripts/perf-scan.mjs <file-or-folder>` flags unsized and oversized images, a lazy-loaded first image, render-blocking scripts, too many stylesheets and script hosts, font loading problems, CSS `@import`, heavy inline assets and eager iframes. It reads files; it does not time a page.
+2. **Scan the HTML.** `node "${CLAUDE_SKILL_DIR}/scripts/perf-scan.mjs" <file-or-folder>` flags unsized and oversized images, a lazy-loaded first image, render-blocking scripts, too many stylesheets and script hosts, font loading problems, CSS `@import`, heavy inline assets and eager iframes. It reads files; it does not time a page.
 3. **Fix in order of effect:** the largest image, then blocking resources, then fonts, then third parties, then layout shift, then JavaScript.
 4. **Measure again** and report before and after numbers. Never report a gain you did not measure.
 

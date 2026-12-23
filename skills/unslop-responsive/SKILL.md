@@ -6,12 +6,14 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop Responsive
 
 Part of unslop-kit by Athul Iyju Jacob. Generated layouts are designed at one width and squeezed at the others. Most visitors arrive on a phone, so the small screen is a design of its own, not a shrunk desktop.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -24,7 +26,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 
 ## Run it
 
-1. **Shoot every width.** `node <skill folder>/scripts/shots.mjs <url-or-file> --out shots --full` saves a screenshot at 360, 390, 768, 1024, 1280 and 1440px and prints problems per width: horizontal scroll, elements running past the viewport, tap targets under 24px on mobile and text under 12px. Add `--dark` for the dark theme and `--widths` for others. It needs Playwright in the folder you run it from: `npm install -D playwright` then `npx playwright install chromium`. Without Playwright, resize a browser through the same widths by hand. With `unslop-eyes` installed, its `eyes.mjs` adds contrast, focus and slop measurements to the same screenshots.
+1. **Shoot every width.** `node "${CLAUDE_SKILL_DIR}/scripts/shots.mjs" <url-or-file> --out shots --full` saves a screenshot at 360, 390, 768, 1024, 1280 and 1440px and prints problems per width: horizontal scroll, elements running past the viewport, tap targets under 24px on mobile and text under 12px. Add `--dark` for the dark theme and `--widths` for others. It needs Playwright in the folder you run it from: `npm install -D playwright` then `npx playwright install chromium`. Without Playwright, resize a browser through the same widths by hand. With `unslop-eyes` installed, its `eyes.mjs` adds contrast, focus and slop measurements to the same screenshots.
 2. **Look at each screenshot.** The script finds mechanical failures. You find the design ones: a hero that loses its image, a table that became unreadable, a sticky bar covering a third of the screen.
 3. **Fix** in the project's own breakpoints. Elementor uses 1024px for tablet and 767px for mobile, Tailwind `sm 640`, `md 768`, `lg 1024`, `xl 1280`. Do not invent a new set.
 4. **Shoot again** and compare.

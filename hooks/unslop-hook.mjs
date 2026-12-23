@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skills = path.resolve(here, "..", "skills");
-export const UI = /\.(html?|css|scss|less|php|vue|svelte|jsx|tsx|astro)$/i;
+export const UI = /\.(html?|css|scss|less|php|vue|svelte|jsx|tsx|astro|mdx|liquid|twig|erb|hbs|njk|ejs|cshtml)$/i;
 export const COPY = /\.(mdx?)$/i;
 export const MAX_ROUNDS = 3;
 
@@ -68,8 +68,13 @@ async function main(mode) {
     if (!paths.length) return 0;
     state.files = [...new Set([...state.files, ...paths])].slice(-200);
     save(file, state);
-    const { scanText } = await import(pathToFileURL(path.join(skills, "unslop-pro", "scripts", "slop-scan.mjs")).href);
-    const messages = paths.filter((p) => UI.test(p)).map((p) => postMessage(p, scanText(fs.readFileSync(p, "utf8"), path.basename(p)), process.env.UNSLOP_HOOK_LEVEL)).filter(Boolean);
+    const { scanText, loadConfig } = await import(pathToFileURL(path.join(skills, "unslop-pro", "scripts", "slop-scan.mjs")).href);
+    // Decisions recorded in .unslop/scan.json hold here too, or the agent is asked to undo them.
+    const scanOne = (p) => {
+      const config = loadConfig(p);
+      return scanText(fs.readFileSync(p, "utf8"), path.basename(p), { config }).filter((f) => !config.allow[f.check]);
+    };
+    const messages = paths.filter((p) => UI.test(p)).map((p) => postMessage(p, scanOne(p), process.env.UNSLOP_HOOK_LEVEL)).filter(Boolean);
     if (!messages.length) return 0;
     process.stderr.write(messages.join("\n\n") + "\n");
     return 2;

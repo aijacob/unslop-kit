@@ -6,12 +6,14 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # UI Typography
 
 Part of unslop-kit by Athul Iyju Jacob. Most of an interface is text, so most of its design is typography. Generated type has a recognizable look: a default typeface nobody chose, a new size for every block, bold everywhere, capitals with wide tracking for labels. Good type is a few decisions made once and used everywhere.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -26,7 +28,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 
 1. **Inventory.** List every family, size, weight, line height and tracking value in use (with `ui-design-system`, its extractor; with `unslop-eyes`, its measurements).
 2. **Choose the faces** for the character, not for fashion.
-3. **Generate the scale.** `node <skill folder>/scripts/type-scale.mjs --base 16 --ratio 1.25 --fluid` prints the steps as CSS custom properties with a line height and tracking for each, and a table. `--ratio 1.125` for dense apps, `1.2` or `1.25` for most sites, `1.333` for editorial pages.
+3. **Generate the scale.** `node "${CLAUDE_SKILL_DIR}/scripts/type-scale.mjs" --base 16 --ratio 1.25 --fluid` prints the steps as CSS custom properties with a line height and tracking for each, and a table. `--ratio 1.125` for dense apps, `1.2` or `1.25` for most sites, `1.333` for editorial pages.
 4. **Assign roles.** Map every piece of text to a step: display, title, heading, body, secondary, caption.
 5. **Set the details** below.
 6. **Look at it rendered** at phone and desktop widths, with real content, in each language.

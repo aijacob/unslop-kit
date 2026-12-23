@@ -6,12 +6,14 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # UI Depth
 
 Part of unslop-kit by Athul Iyju Jacob. Depth on a screen is a picture of light. When it looks fake, the light is wrong: the same shadow under a tooltip and a page, a glow that comes from nowhere, a highlight on the bottom of a button. Generated UI gets this wrong because it copies shadows as decoration. This skill sets one light, decides how high each thing sits, and derives every shadow, edge and reflection from those two facts.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -26,7 +28,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 
 1. **List what floats.** For each kind of element, write its height: on the page, slightly raised, a card, a menu, a dialog. Most things are on the page. If everything is raised, nothing is.
 2. **Look at the current shadows** (with `unslop-eyes`, and the `slop-scan` checks `glow` and `heavy-shadow` from `unslop-pro`). Note every direction, color and blur in use.
-3. **Generate one set of tokens:** `node <skill folder>/scripts/shadow.mjs "<light background>" --dark "<dark background>"`. It prints four shadow levels, a lit edge, a recess and a control treatment for each theme, tinted from the background you give it. Node 20 or newer, no dependencies.
+3. **Generate one set of tokens:** `node "${CLAUDE_SKILL_DIR}/scripts/shadow.mjs" "<light background>" --dark "<dark background>"`. It prints four shadow levels, a lit edge, a recess and a control treatment for each theme, tinted from the background you give it. Node 20 or newer, no dependencies.
 4. **Assign levels by height,** replace one-off shadows with the tokens, and remove shadows from things that do not float.
 5. **Add edges and recesses** where the product is meant to feel tactile.
 6. **Look at it rendered** in each theme. Squint: raised things should separate from the page without any one shadow drawing the eye.

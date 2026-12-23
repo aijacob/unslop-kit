@@ -1,6 +1,6 @@
 {
   "name": "unslop-kit",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "description": "Skills that see, find and fix AI-looking UI and copy in light and dark themes, and check security, SEO and speed before it ships",
   "type": "module",
@@ -13,6 +13,9 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "bin": {
+    "unslop-kit": "scripts/cli.mjs"
   },
   "scripts": {
     "test": "node --test",

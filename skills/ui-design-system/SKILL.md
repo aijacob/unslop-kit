@@ -6,12 +6,14 @@ metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # UI Design System
 
 Part of unslop-kit by Athul Iyju Jacob. Most generated sites have a design system nobody wrote down: forty near-identical grays, eleven font sizes and spacing typed by hand. This skill finds the system that is actually there, keeps the decisions that were real, merges the accidents and writes it down so every later screen uses it.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -25,7 +27,7 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 ## Run it
 
 1. **Gather sources.** In order of authority: the brand book or brand guidelines the user names, existing token files (`tokens.css`, `tailwind.config`, `theme.json`, Elementor kit globals), then the code and the rendered pages.
-2. **Inventory.** `node <skill folder>/scripts/extract.mjs <folder> > inventory.md` lists every color, font family, size, weight, spacing value, radius, shadow, duration, easing and custom property with use counts, flags near-duplicate colors and lists spacing that is off the 4px grid. Add `--json` for data. For a live site with no code, save the page first (with `unslop-pro`, its `save-page.mjs`) and run the extractor on the saved file.
+2. **Inventory.** `node "${CLAUDE_SKILL_DIR}/scripts/extract.mjs" <folder> > inventory.md` lists every color, font family, size, weight, spacing value, radius, shadow, duration, easing and custom property with use counts, flags near-duplicate colors and lists spacing that is off the 4px grid. Add `--json` for data. For a live site with no code, save the page first (with `unslop-pro`, its `save-page.mjs`) and run the extractor on the saved file.
 3. **Decide.** Turn the inventory into a system (see Decisions). Ask the user only about real forks, like two competing brand reds. When there is no brand yet, or the user wants a new look, start from the closest of the twelve directions in [references/directions.md](references/directions.md) and change it until it belongs to this product. Never ship one of them unchanged.
 4. **Write it down.** `DESIGN.md` plus tokens in the project's format (see Deliverables).
 5. **Map the migration.** A table of every old value and the token that replaces it, so the change can be applied mechanically.

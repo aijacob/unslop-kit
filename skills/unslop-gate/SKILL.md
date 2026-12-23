@@ -1,12 +1,13 @@
 ---
 name: unslop-gate
 description: Runs the final check before work ships or is handed over, combining every installed unslop-kit scanner (design slop, AI copy tells, secrets and risky code, SEO, page speed) into one pass or fail verdict, then walks the checks no script can do. Use when the user asks "is this ready to ship", for a final review, pre-launch or pre-merge check, a quality gate or CI check, or at the end of any unslop-kit skill's work to prove its own output is clean.
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/gate.mjs" *)
 license: CC-BY-4.0 (texts) and MIT (scripts)
 metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop Gate
@@ -15,10 +16,12 @@ Part of unslop-kit by Athul Iyju Jacob. Every skill in the kit is held to its ow
 
 A pass means the scanners found nothing blocking in what they can read. It does not mean the work is good, accessible or secure; those need the manual checks below, and the report must say which of them were done.
 
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
+
 ## Run it
 
 1. **Scope.** Gate the files that were changed, or the folder that ships. Do not gate dependencies, build output or documentation that quotes slop as examples.
-2. **Run.** `node <skill folder>/scripts/gate.mjs <file-or-folder>`. It runs every scanner whose skill is installed beside this one:
+2. **Run.** `node "${CLAUDE_SKILL_DIR}/scripts/gate.mjs" <file-or-folder>`. It runs every scanner whose skill is installed beside this one:
 
    | Check | Skill | Blocks on | Warns on |
    |---|---|---|---|
@@ -28,7 +31,7 @@ A pass means the scanners found nothing blocking in what they can read. It does 
    | seo | `unslop-seo` | Errors: no title, description, lang, viewport, h1 or alt, JSON-LD that does not parse | Warnings |
    | perf | `unslop-perf` | Nothing | Warnings |
 
-   A check whose skill is missing is reported as `not installed`. That is a gap to tell the user about, never a pass.
+   A check whose skill is missing is reported as `not installed`, and one that found no file it can read as `nothing read`. Both are gaps to tell the user about, never a pass, and a run where nothing at all was read fails.
 3. **Fix every blocking finding**, then rerun. Fix the cause with the skill that owns it; do not edit text to dodge a pattern.
 4. **Read the warnings.** Each one is fixed or explained in a line in the report. `--strict` makes warnings fail too; use it for new work.
 5. **Do the manual checks** below that apply.
@@ -43,6 +46,7 @@ Options: `--strict`, `--only design,copy,security,seo,perf`, `--json`, `--max N`
 Scanners match patterns, so some findings are false. Do not weaken the gate to get a pass.
 
 - A real brand decision the scanner cannot know (a brand gradient, a display face, an emoji the brand uses as content): add `unslop:allow` on that line with a note saying who decided, and name it in the report.
+- A decision that holds for the whole project: the user can record it, with a reason, in `.unslop/scan.json`. `unslop-pro`'s `references/checks.md` shows the format. The gate prints how many findings it allowed; repeat that number in the report.
 - A reviewed line that only looks like a secret or a risk: add `secret-scan:allow` on that line with a comment saying why.
 - A quoted example of bad copy in documentation: keep it out of the gated scope.
 - Never delete a check, lower a threshold or wrap text in tricks to pass.

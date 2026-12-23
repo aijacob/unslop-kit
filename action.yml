@@ -1,0 +1,37 @@
+name: unslop-kit design scan
+description: Finds the tells of generated UI in CSS and markup, and marks them on the lines of a pull request
+author: Athul Iyju Jacob
+branding:
+  icon: eye
+  color: orange
+inputs:
+  path:
+    description: File or folder to scan
+    default: .
+  fail-on:
+    description: "What fails the job: block, warn or never"
+    default: block
+outputs:
+  receipt:
+    description: The receipt line of the scan
+    value: ${{ steps.scan.outputs.receipt }}
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SCANNER: ${{ github.action_path }}/skills/unslop-pro/scripts/slop-scan.mjs
+      run: |
+        case "$FAIL_ON" in block|warn|never) ;; *) echo "::error::fail-on must be block, warn or never"; exit 2 ;; esac
+        code=0
+        out=$(node "$SCANNER" "$SCAN_PATH" --github 2> "$RUNNER_TEMP/unslop-receipt") || code=$?
+        [ -z "$out" ] || printf '%s\n' "$out"
+        cat "$RUNNER_TEMP/unslop-receipt"
+        echo "receipt=$(sed -n 's/^Receipt: //p' "$RUNNER_TEMP/unslop-receipt" | tail -1)" >> "$GITHUB_OUTPUT"
+        # 2 is a wrong call and 3 means nothing was read. Neither is ever a pass.
+        if [ "$code" -ge 2 ]; then exit "$code"; fi
+        if [ "$FAIL_ON" = block ]; then exit "$code"; fi
+        if [ "$FAIL_ON" = warn ] && [ -n "$out" ]; then exit 1; fi

@@ -1,12 +1,13 @@
 ---
 name: unslop-security
 description: Reviews and hardens the security of a website or web app the user owns, covering secrets, access control, sign-in, two-factor authentication, sessions, rate limiting, input handling, security headers, audit and IP logging, dependencies, privacy and WordPress hardening, with a secret and risky-code scanner and a header grader. Use when the user asks for a security check, audit or hardening, to add 2FA, rate limits, login protection, audit logs or IP logging, to secure a form, API, admin area or WordPress site, or before shipping generated code that handles accounts or personal data.
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/secret-scan.mjs" *)
 license: CC-BY-4.0 (texts) and MIT (scripts)
 metadata:
   author: Athul Iyju Jacob
   github: https://github.com/aijacob
   site: https://athuliyjujacob.com/
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Unslop Security
@@ -14,6 +15,8 @@ metadata:
 Part of unslop-kit by Athul Iyju Jacob. Generated code looks finished long before it is safe: keys pasted into the frontend, a login with no attempt limit, SQL joined from strings, an admin page behind nothing but a hidden link. This skill finds those gaps and closes them in layers, so one mistake does not open the whole site.
 
 It is a defensive review of the user's own project. It reads code and configuration, grades response headers and proposes fixes. It never attacks, probes or scans systems the user has not said are theirs, and it is not a penetration test or a guarantee. Say so in every report, and recommend an independent test for anything that holds payments, health data or many accounts.
+
+Commands here use `${CLAUDE_SKILL_DIR}` for the folder that holds this file. Claude Code fills it in. If yours shows the variable, put that folder's path in its place. Skills from the kit sit side by side, so `../` reaches the next one.
 
 ## Ask first
 
@@ -27,8 +30,8 @@ Read `.unslop/brief.md` in the project root if it exists and follow it. Its Lear
 ## Run it
 
 1. **Map the surface.** List every way in: pages and routes, forms, sign-in and password reset, file uploads, the admin area, APIs and webhooks, third-party scripts, cron jobs, and where secrets and personal data live.
-2. **Scan the code.** `node <skill folder>/scripts/secret-scan.mjs <path>` lists committed secrets (masked) and risky patterns with file and line: string-built SQL, raw HTML output, `eval`, disabled TLS checks, weak password hashing, tokens in web storage, debug flags, env files and database dumps in the project. A finding is a prompt to read the line, not proof.
-3. **Grade the live headers**, only on a site the user confirmed is theirs: `node <skill folder>/scripts/headers.mjs https://example.com`. It sends plain GET requests and reports HTTPS, HSTS, CSP, framing, cookies and version leaks.
+2. **Scan the code.** `node "${CLAUDE_SKILL_DIR}/scripts/secret-scan.mjs" <path>` lists committed secrets (masked) and risky patterns with file and line: string-built SQL, raw HTML output, `eval`, disabled TLS checks, weak password hashing, tokens in web storage, debug flags, env files and database dumps in the project. A finding is a prompt to read the line, not proof.
+3. **Grade the live headers**, only on a site the user confirmed is theirs: `node "${CLAUDE_SKILL_DIR}/scripts/headers.mjs" https://example.com`. It sends plain GET requests and reports HTTPS, HSTS, CSP, framing, cookies and version leaks.
 4. **Review by hand** against [references/checklist.md](references/checklist.md). The scanners cannot see missing access checks, which are the most common serious flaw. For each route and action, ask: who may do this, and where does the server check it?
 5. **Report by severity.** Critical (exploitable now, data or accounts at risk), high, medium, low. Each finding has the place, what an attacker could do in one sentence, and the exact fix. Never print a secret in full.
 6. **Fix in layers**, with approval for anything that touches sign-in, sessions, permissions or stored data. Use the project's framework features and maintained libraries, never hand-written crypto.

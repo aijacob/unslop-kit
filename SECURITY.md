@@ -22,6 +22,8 @@ unslop-kit is a set of instruction files for AI agents plus small Node.js script
 - **Network only when you point a script at a URL.** `headers.mjs` sends plain GET requests to the URL you give it. `eyes.mjs`, `shots.mjs` and `save-page.mjs` open the URL you give them in a headless browser. Run them only against sites you own or may test.
 - **No shell commands** in any skill script. The maintainer script `scripts/make-screenshots.mjs`, which is not part of any skill, runs this repository's own scanners to capture their output.
 - **Read-only scanners.** The scanners never change your files. The one script that edits, `autofix.mjs`, only lists its changes unless you pass `--write`. `secret-scan` masks any secret it finds, so its output is safe to paste.
+- **Pre-approved commands are narrow.** Seven skills list one command each in `allowed-tools`, so Claude Code can run it without asking while that skill is active: the skill's own read-only scanner, named by its full path. Scripts that write files, open a browser or use the network are never on that list, and a test enforces it.
+- **A project can silence design checks, but not quietly.** `slop-scan` reads `.unslop/scan.json` in the project it scans. Every run prints what that file silenced and why, and `--no-config` ignores it. It has no effect on `secret-scan`.
 - **No telemetry.** Nothing is collected or sent anywhere.
 
 `tests/supply-chain.test.mjs` enforces the points above on every change: which scripts may import what, which may reach the network, and that none uses `eval`.
